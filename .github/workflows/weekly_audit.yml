@@ -1,0 +1,64 @@
+name: Weekly Independent Performance Audit & Strategy Validation
+
+on:
+  schedule:
+    # Runs every Sunday at 23:30 UTC
+    - cron: "30 23 * * 0"
+  workflow_dispatch:
+    inputs:
+      with_walk_forward:
+        description: "Include walk-forward backtest refresh on cached candles"
+        required: false
+        default: "false"
+        type: choice
+        options: ["false", "true"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: weekly-paper-audit
+  cancel-in-progress: false
+
+jobs:
+  weekly-audit:
+    runs-on: ubuntu-latest
+    env:
+      TRADING_MODE: PAPER_ONLY
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: crypto-intelligence/requirements.txt
+
+      - name: Install dependencies
+        working-directory: crypto-intelligence
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run Weekly Independent Performance Auditor (Agent 8)
+        working-directory: crypto-intelligence
+        run: |
+          FLAGS=""
+          if [ "${{ github.event.inputs.with_walk_forward }}" = "true" ]; then
+            FLAGS="--with-walk-forward"
+          fi
+          python3 -m pipelines.run_weekly $FLAGS
+
+      - name: Commit generated Weekly Audit (Markdown, JSON, PDF & CSV)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add crypto-intelligence/reports/ crypto-intelligence/data/processed/
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(audit): weekly independent paper-trading audit report [skip ci]"
+            git push
+          else
+            echo "No weekly audit updates to commit."
+          fi
