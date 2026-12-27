@@ -282,6 +282,10 @@ def load_config(
     llm_section = LLMSettings(**settings_data["llm"])
     if credentials.llm_provider:
         llm_section.provider = credentials.llm_provider
+    elif credentials.gemini_api_key:
+        llm_section.provider = "gemini"
+    elif credentials.openai_compat_base_url and credentials.openai_compat_api_key:
+        llm_section.provider = "openai_compatible"
     if credentials.llm_model:
         llm_section.model = credentials.llm_model
 

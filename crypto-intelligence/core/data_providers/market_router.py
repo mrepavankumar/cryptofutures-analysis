@@ -154,7 +154,16 @@ class MarketDataRouter:
         norm_syms = [normalize_futures_symbol(s) for s in symbols]
         all_t = self.get_all_tickers(persist=False)
         results: dict[str, MarketPrice] = {}
+
+        # If primary is configured but bulk fetch fell back, still attempt primary per-symbol ticker first
+        prefer_primary_single = self.primary is not None and self._last_status.is_fallback
         for sym in norm_syms:
+            if prefer_primary_single:
+                try:
+                    results[sym] = self.get_ticker(sym, persist=persist)
+                    continue
+                except DataProviderError:
+                    pass
             if sym in all_t:
                 results[sym] = all_t[sym]
                 if persist and self.repo is not None:

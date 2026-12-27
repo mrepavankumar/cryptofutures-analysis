@@ -2,10 +2,16 @@
 
 Run locally from `crypto-intelligence/`:
     streamlit run dashboard/app.py
+
+Deploy on Streamlit Community Cloud (`https://share.streamlit.io`):
+    Repository:     mrepavankumar/cryptofutures-analysis
+    Branch:         main
+    Main file path: crypto-intelligence/dashboard/app.py
 """
 
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
@@ -27,6 +33,31 @@ from dashboard.views.strategy_comparison import render_strategy_comparison  # no
 from dashboard.views.trade_history import render_trade_history  # noqa: E402
 from dashboard.views.weekly_report import render_weekly_report  # noqa: E402
 
+_CLOUD_SECRET_KEYS = (
+    "COINSWITCH_API_KEY",
+    "COINSWITCH_SECRET_KEY",
+    "COINSWITCH_EXCHANGE",
+    "GEMINI_API_KEY",
+    "LLM_PROVIDER",
+    "LLM_MODEL",
+    "COINGECKO_API_KEY",
+    "CRYPTOPANIC_API_KEY",
+    "GITHUB_RESEARCH_TOKEN",
+)
+
+
+def _sync_streamlit_cloud_secrets() -> None:
+    """Safely load optional Streamlit Cloud secrets into os.environ without logging values."""
+    try:
+        for key in _CLOUD_SECRET_KEYS:
+            if key not in os.environ and key in st.secrets:
+                val = str(st.secrets[key]).strip()
+                if val:
+                    os.environ[key] = val
+    except Exception:
+        # Local runs without .streamlit/secrets.toml safely ignore missing secrets file
+        pass
+
 
 def main() -> None:
     st.set_page_config(
@@ -36,10 +67,11 @@ def main() -> None:
         initial_sidebar_state="expanded",
     )
     inject_theme()
+    _sync_streamlit_cloud_secrets()
 
     service = DashboardDataService()
 
-    # Sidebar controls: manual refresh, auto-refresh interval, and system telemetry
+    # Sidebar controls: manual refresh, on-demand 9-agent cycle, auto-refresh & guardrails
     with st.sidebar:
         st.title("AI Crypto Futures")
         st.caption("Autonomous Paper Trading Platform (Pure USDT)")
@@ -48,6 +80,14 @@ def main() -> None:
         if st.button("Refresh Live Market Data", type="primary", use_container_width=True):
             with st.spinner("Fetching live USDT perpetual tickers & updating paper PnL..."):
                 ok, msg = service.refresh_live_market_data()
+            if ok:
+                st.success(msg)
+            else:
+                st.warning(msg)
+
+        if st.button("Run 9-Agent Paper Cycle Now", use_container_width=True):
+            with st.spinner("Running Agents 1-9 (Market, Technical, News, 5 Strategies, Risk & Paper Engine)..."):
+                ok, msg = service.run_paper_trading_cycle(refresh_fundamentals=False)
             if ok:
                 st.success(msg)
             else:
@@ -70,7 +110,8 @@ def main() -> None:
             f"- Capital: `${ov_side.starting_capital_usdt:.2f} USDT`\n"
             f"- Margin: `Isolated 1x–2x Max`\n"
             f"- Risk/Trade: `0.5%–1.0%` | Max Slots: `2`\n"
-            f"- Kill Switch: `{'ACTIVE' if ov_side.kill_switch_active else 'ARMED (OK)'}`"
+            f"- Kill Switch: `{'ACTIVE' if ov_side.kill_switch_active else 'ARMED (OK)'}`\n"
+            f"- LLM Engine: `{service.config.llm.provider}`"
         )
 
     def _render_dashboard_body() -> None:

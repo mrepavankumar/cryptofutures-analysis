@@ -375,23 +375,51 @@ class CoinSwitchFuturesClient(MarketDataProvider):
         return self._parse_futures_ticker(sym, raw, exchange)
 
     def get_all_tickers(self, exchange: str = "EXCHANGE_2") -> dict[str, MarketPrice]:
-        payload = self._request_json(
-            "GET",
-            "/trade/api/v2/futures/all_pairs/ticker",
-            params={"exchange": exchange.upper()},
-            signed=True,
-        )
-        data = payload.get("data", {})
-        tickers: dict[str, MarketPrice] = {}
-        items = data.items() if isinstance(data, dict) else []
-        for sym, raw in items:
-            if not isinstance(raw, dict):
-                continue
+        ex = exchange.upper()
+        payload: dict[str, Any] | None = None
+        last_err: DataProviderError | None = None
+
+        for path in ("/trade/api/v2/futures/all-pairs/ticker", "/trade/api/v2/futures/all_pairs/ticker"):
             try:
-                parsed = self._parse_futures_ticker(str(sym), raw, exchange)
-                tickers[parsed.symbol] = parsed
-            except (DataProviderError, ValueError, KeyError, TypeError) as exc:
-                logger.warning("Skipping invalid CoinSwitch Futures ticker for %s: %s", sym, exc)
+                payload = self._request_json("GET", path, params={"exchange": ex}, signed=True)
+                break
+            except DataProviderError as exc:
+                last_err = exc
+                if "HTTP 404" not in str(exc):
+                    raise
+
+        tickers: dict[str, MarketPrice] = {}
+        if payload is not None:
+            data = payload.get("data", {})
+            items = data.items() if isinstance(data, dict) else []
+            for sym, raw in items:
+                if not isinstance(raw, dict):
+                    continue
+                try:
+                    parsed = self._parse_futures_ticker(str(sym), raw, ex)
+                    tickers[parsed.symbol] = parsed
+                except (DataProviderError, ValueError, KeyError, TypeError) as exc:
+                    logger.warning("Skipping invalid CoinSwitch Futures ticker for %s: %s", sym, exc)
+            if tickers:
+                return tickers
+
+        # If CoinSwitch all-pairs bulk route is unavailable (404), query per-symbol futures tickers
+        try:
+            supported = self.get_supported_pairs(exchange=ex)
+        except DataProviderError as exc:
+            if last_err is not None:
+                raise last_err from exc
+            return tickers
+
+        for sym in supported[:25]:
+            try:
+                t = self.get_ticker(sym, exchange=ex)
+                tickers[t.symbol] = t
+            except DataProviderError as exc:
+                logger.debug("Per-symbol CoinSwitch Futures ticker failed for %s: %s", sym, exc)
+
+        if not tickers and last_err is not None:
+            raise last_err
         return tickers
 
     def get_order_book(self, symbol: str, exchange: str = "EXCHANGE_2") -> OrderBookSnapshot | None:

@@ -82,9 +82,12 @@ class DashboardDataService:
     def __init__(self, config: PlatformConfig | None = None, repo: TradingRepository | None = None) -> None:
         self.config = config or load_config()
         if repo is None:
+            from pipelines.state_sync import hydrate_repository_from_git_state
+
             db = DatabaseManager(self.config.sqlite_path)
             db.initialize()
             repo = TradingRepository(db)
+            hydrate_repository_from_git_state(self.config, repo)
         self.repo = repo
         self.risk_agent = RiskManagementAgent(config=self.config, repo=self.repo)
         self.exec_agent = PaperTradingExecutionAgent(config=self.config, repo=self.repo, risk_agent=self.risk_agent)
@@ -192,6 +195,27 @@ class DashboardDataService:
         except Exception as exc:
             logger.warning("Dashboard manual market refresh failed: %s", exc)
             return False, f"Market refresh failed safely: {exc}"
+
+    def run_paper_trading_cycle(self, refresh_fundamentals: bool = False) -> tuple[bool, str]:
+        """Run one complete 9-agent PAPER_ONLY analysis and execution cycle on demand."""
+        try:
+            from pipelines.run_daily import run_daily_pipeline
+
+            result = run_daily_pipeline(
+                config=self.config,
+                repo=self.repo,
+                refresh_fundamentals=refresh_fundamentals,
+                export_reports=False,
+            )
+            return (
+                True,
+                f"9-Agent cycle complete ({result['market_regime']}) | Feed: {result['market_provider']} | "
+                f"LLM: {result['llm_provider']} | Research signals: {result['research_signals']} | "
+                f"Executable: {result['executable_signals']} | Equity: ${result['equity_usdt']:.2f} USDT.",
+            )
+        except Exception as exc:
+            logger.warning("Dashboard on-demand 9-agent cycle failed: %s", exc)
+            return False, f"9-Agent cycle failed safely: {exc}"
 
     # -----------------------------------------------------------------------
     # Section C & D: Open Positions, Pending Orders & Filtered Trade History

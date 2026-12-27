@@ -1,0 +1,3 @@
+# Root dependency pointer for 1-click Streamlit Community Cloud deployment
+# Main file path on Streamlit Cloud: crypto-intelligence/dashboard/app.py
+-r crypto-intelligence/requirements.txt

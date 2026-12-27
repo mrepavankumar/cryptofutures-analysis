@@ -28,6 +28,7 @@ from database.connection import DatabaseManager
 from database.repositories import TradingRepository
 from pipelines.bootstrap import bootstrap_platform
 from pipelines.report_exporter import ReportExporter
+from pipelines.state_sync import hydrate_repository_from_git_state
 
 logger = logging.getLogger("crypto_intelligence.run_weekly")
 
@@ -47,10 +48,11 @@ def run_weekly_audit_pipeline(
     )
 
     if repo is None:
-        bootstrap_platform()
         db = DatabaseManager(cfg.sqlite_path)
         db.initialize()
         repo = TradingRepository(db)
+        hydrate_repository_from_git_state(cfg, repo)
+        bootstrap_platform()
 
     ref_now = now.astimezone(UTC) if now is not None else datetime.now(UTC)
     run_id = f"weekly-{ref_now.strftime('%Y%m%dT%H%M%SZ')}-{uuid.uuid4().hex[:6]}"
@@ -76,6 +78,7 @@ def run_weekly_audit_pipeline(
     csv_path = exporter.export_trade_history_csv()
     exporter.export_portfolio_and_signals_json()
     md_path, json_path, pdf_path, weekly_rec = exporter.export_weekly_report(audit_report, now=ref_now)
+    state_sync_path = exporter.export_state_sync()
 
     result = {
         "run_id": run_id,
@@ -93,6 +96,7 @@ def run_weekly_audit_pipeline(
             "weekly_json": str(json_path),
             "weekly_pdf": str(pdf_path),
             "trade_history_csv": str(csv_path),
+            "state_sync_json": str(state_sync_path),
         },
     }
     logger.info("Weekly audit complete: %s", result)

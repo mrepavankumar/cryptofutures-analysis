@@ -861,7 +861,7 @@ class TradingRepository:
         with self.db.transaction() as conn:
             conn.execute(
                 """
-                INSERT INTO portfolio_snapshots (
+                INSERT OR IGNORE INTO portfolio_snapshots (
                     snapshot_id, timestamp, starting_capital_usdt, available_balance_usdt,
                     margin_locked_usdt, total_equity_usdt, realized_pnl_usdt,
                     unrealized_pnl_usdt, cumulative_funding_usdt, drawdown_pct,
