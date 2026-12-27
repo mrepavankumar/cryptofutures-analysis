@@ -1,0 +1,2112 @@
+{
+  "schema_version": 1,
+  "exported_at_utc": "2026-12-27T18:32:37.235075+00:00",
+  "trading_mode": "PAPER_ONLY",
+  "instrument_type": "USDT_PERPETUAL_FUTURES",
+  "quote_currency": "USDT",
+  "kill_switch_active": false,
+  "kill_switch_reason": null,
+  "portfolio_snapshots": [
+    {
+      "snapshot_id": "snap-8feacdcfaf7548",
+      "timestamp": "2026-12-27T18:03:47.391540Z",
+      "starting_capital_usdt": 100.0,
+      "available_balance_usdt": 100.0,
+      "margin_locked_usdt": 0.0,
+      "total_equity_usdt": 100.0,
+      "realized_pnl_usdt": 0.0,
+      "unrealized_pnl_usdt": 0.0,
+      "cumulative_funding_usdt": 0.0,
+      "drawdown_pct": 0.0,
+      "open_positions_count": 0,
+      "kill_switch_active": false,
+      "kill_switch_reason": null
+    },
+    {
+      "snapshot_id": "snap-7d6a1ef479ac4f",
+      "timestamp": "2026-12-27T18:31:18.495556Z",
+      "starting_capital_usdt": 100.0,
+      "available_balance_usdt": 100.0,
+      "margin_locked_usdt": 0.0,
+      "total_equity_usdt": 100.0,
+      "realized_pnl_usdt": 0.0,
+      "unrealized_pnl_usdt": 0.0,
+      "cumulative_funding_usdt": 0.0,
+      "drawdown_pct": 0.0,
+      "open_positions_count": 0,
+      "kill_switch_active": false,
+      "kill_switch_reason": null
+    }
+  ],
+  "open_positions": [],
+  "pending_orders": [],
+  "closed_trades": [],
+  "latest_market_prices": [
+    {
+      "symbol": "AAVEUSDT",
+      "exchange": "EXCHANGE_2",
+      "source": "coinswitch_futures",
+      "is_fallback": false,
+      "last_price": 96.1,
+      "mark_price": 96.11,
+      "index_price": 96.2,
+      "bid_price": null,
+      "ask_price": null,
+      "open_24h": null,
+      "high_24h": null,
+      "low_24h": null,
+      "base_volume_24h": 0.0,
+      "quote_volume_24h_usdt": 0.0,
+      "pct_change_24h": null,
+      "funding_rate_8h": -2.88e-05,
+      "next_funding_time": "2026-12-28T00:00:00Z",
+      "open_interest_usdt": 28032655.51,
+      "data_timestamp": "2026-12-27T18:30:42.475000Z",
+      "fetched_at": "2026-12-27T18:30:43.285825Z"
+    },
+    {
+      "symbol": "ADAUSDT",
+      "exchange": "EXCHANGE_2",
+      "source": "coinswitch_futures",
+      "is_fallback": false,
+      "last_price": 0.1268,
+      "mark_price": 0.1268,
+      "index_price": 0.1269,
+      "bid_price": null,
+      "ask_price": null,
+      "open_24h": null,
+      "high_24h": null,
+      "low_24h": null,
+      "base_volume_24h": 0.0,
+      "quote_volume_24h_usdt": 0.0,
+      "pct_change_24h": null,
+      "funding_rate_8h": -4.91e-05,
+      "next_funding_time": "2026-12-28T00:00:00Z",
+      "open_interest_usdt": 29284878.44,
+      "data_timestamp": "2026-12-27T18:30:42.482000Z",
+      "fetched_at": "2026-12-27T18:30:43.285880Z"
+    },
+    {
+      "symbol": "AVAXUSDT",
+      "exchange": "EXCHANGE_2",
+      "source": "coinswitch_futures",
+      "is_fallback": false,
+      "last_price": 5.812,
+      "mark_price": 5.814,
+      "index_price": 5.817,
+      "bid_price": null,
+      "ask_price": null,
+      "open_24h": null,
+      "high_24h": null,
+      "low_24h": null,
+      "base_volume_24h": 0.0,
+      "quote_volume_24h_usdt": 0.0,
+      "pct_change_24h": null,
+      "funding_rate_8h": 0.0001,
+      "next_funding_time": "2026-12-28T00:00:00Z",
+      "open_interest_usdt": 26484892.11,
+      "data_timestamp": "2026-12-27T18:30:42.483000Z",
+      "fetched_at": "2026-12-27T18:30:43.286354Z"
+    },
+    {
+      "symbol": "BNBUSDT",
+      "exchange": "EXCHANGE_2",
+      "source": "coinswitch_futures",
+      "is_fallback": false,
+      "last_price": 471.32,
+      "mark_price": 471.32,
+      "index_price": 471.44,
+      "bid_price": null,
+      "ask_price": null,
+      "open_24h": null,
+      "high_24h": null,
+      "low_24h": null,
+      "base_volume_24h": 0.0,
+      "quote_volume_24h_usdt": 0.0,
+      "pct_change_24h": null,
+      "funding_rate_8h": 0.0001,
+      "next_funding_time": "2026-12-28T00:00:00Z",
+      "open_interest_usdt": 82892330.39,
+      "data_timestamp": "2026-12-27T18:30:42.307000Z",
+      "fetched_at": "2026-12-27T18:30:43.286736Z"
+    },
+    {
+      "symbol": "BTCUSDT",
+      "exchange": "EXCHANGE_2",
+      "source": "coinswitch_futures",
+      "is_fallback": false,
+      "last_price": 50127.6,
+      "mark_price": 50131.71,
+      "index_price": 50151.46,
+      "bid_price": null,
+      "ask_price": null,
+      "open_24h": null,
+      "high_24h": null,
+      "low_24h": null,
+      "base_volume_24h": 0.0,
+      "quote_volume_24h_usdt": 0.0,
+      "pct_change_24h": null,
+      "funding_rate_8h": 7.212e-05,
+      "next_funding_time": "2026-12-28T00:00:00Z",
+      "open_interest_usdt": 3620260033.96,
+      "data_timestamp": "2026-12-27T18:30:42.544000Z",
+      "fetched_at": "2026-12-27T18:30:43.287052Z"
+    },
+    {
+      "symbol": "ETHUSDT",
+      "exchange": "EXCHANGE_2",
+      "source": "coinswitch_futures",
+      "is_fallback": false,
+      "last_price": 1604.65,
+      "mark_price": 1604.91,
+      "index_price": 1605.61,
+      "bid_price": null,
+      "ask_price": null,
+      "open_24h": null,
+      "high_24h": null,
+      "low_24h": null,
+      "base_volume_24h": 0.0,
+      "quote_volume_24h_usdt": 0.0,
+      "pct_change_24h": null,
+      "funding_rate_8h": 7.964e-05,
+      "next_funding_time": "2026-12-28T00:00:00Z",
+      "open_interest_usdt": 1237699337.81,
+      "data_timestamp": "2026-12-27T18:30:42.509000Z",
+      "fetched_at": "2026-12-27T18:30:43.288583Z"
+    },
+    {
+      "symbol": "LINKUSDT",
+      "exchange": "EXCHANGE_2",
+      "source": "coinswitch_futures",
+      "is_fallback": false,
+      "last_price": 7.914,
+      "mark_price": 7.915,
+      "index_price": 7.919,
+      "bid_price": null,
+      "ask_price": null,
+      "open_24h": null,
+      "high_24h": null,
+      "low_24h": null,
+      "base_volume_24h": 0.0,
+      "quote_volume_24h_usdt": 0.0,
+      "pct_change_24h": null,
+      "funding_rate_8h": 0.0001,
+      "next_funding_time": "2026-12-28T00:00:00Z",
+      "open_interest_usdt": 40670081.41,
+      "data_timestamp": "2026-12-27T18:30:42.276000Z",
+      "fetched_at": "2026-12-27T18:30:43.290684Z"
+    },
+    {
+      "symbol": "SOLUSDT",
+      "exchange": "EXCHANGE_2",
+      "source": "coinswitch_futures",
+      "is_fallback": false,
+      "last_price": 60.99,
+      "mark_price": 61.0,
+      "index_price": 61.027,
+      "bid_price": null,
+      "ask_price": null,
+      "open_24h": null,
+      "high_24h": null,
+      "low_24h": null,
+      "base_volume_24h": 0.0,
+      "quote_volume_24h_usdt": 0.0,
+      "pct_change_24h": null,
+      "funding_rate_8h": 3.712e-05,
+      "next_funding_time": "2026-12-28T00:00:00Z",
+      "open_interest_usdt": 312188551.1,
+      "data_timestamp": "2026-12-27T18:30:42.506000Z",
+      "fetched_at": "2026-12-27T18:30:43.293731Z"
+    },
+    {
+      "symbol": "SUIUSDT",
+      "exchange": "EXCHANGE_2",
+      "source": "coinswitch_futures",
+      "is_fallback": false,
+      "last_price": 0.5766,
+      "mark_price": 0.57678,
+      "index_price": 0.5772,
+      "bid_price": null,
+      "ask_price": null,
+      "open_24h": null,
+      "high_24h": null,
+      "low_24h": null,
+      "base_volume_24h": 0.0,
+      "quote_volume_24h_usdt": 0.0,
+      "pct_change_24h": null,
+      "funding_rate_8h": 6.726e-05,
+      "next_funding_time": "2026-12-28T00:00:00Z",
+      "open_interest_usdt": 41976294.99,
+      "data_timestamp": "2026-12-27T18:30:42.473000Z",
+      "fetched_at": "2026-12-27T18:30:43.294150Z"
+    },
+    {
+      "symbol": "XRPUSDT",
+      "exchange": "EXCHANGE_2",
+      "source": "coinswitch_futures",
+      "is_fallback": false,
+      "last_price": 0.8059,
+      "mark_price": 0.8059,
+      "index_price": 0.8064,
+      "bid_price": null,
+      "ask_price": null,
+      "open_24h": null,
+      "high_24h": null,
+      "low_24h": null,
+      "base_volume_24h": 0.0,
+      "quote_volume_24h_usdt": 0.0,
+      "pct_change_24h": null,
+      "funding_rate_8h": 6.86e-06,
+      "next_funding_time": "2026-12-28T00:00:00Z",
+      "open_interest_usdt": 143084246.29,
+      "data_timestamp": "2026-12-27T18:30:42.476000Z",
+      "fetched_at": "2026-12-27T18:30:43.295862Z"
+    }
+  ],
+  "latest_fundamentals": [
+    {
+      "research_id": "fund-4f70373bb851c9aa",
+      "coin": "BTC",
+      "symbol": "BTCUSDT",
+      "as_of_date": "2026-12-27",
+      "market_cap_usd": 1009696620093.0,
+      "fdv_usd": 1009696620093.0,
+      "circulating_supply": 20124390.625,
+      "total_supply": 20124390.625,
+      "max_supply": 21000000.0,
+      "mcap_fdv_ratio": 1.0,
+      "token_unlock_status": "DATA_UNAVAILABLE (public free-tier APIs do not provide verified cliff vesting tables)",
+      "dev_activity_score": 100.0,
+      "tvl_usd": null,
+      "ecosystem_notes": "GitHub 4w commits: 206 | Unavailable fields: token_unlock_schedule, tvl_not_applicable_or_unmapped",
+      "token_utility_notes": "Sector: Layer-1 / Store of Value. Verified CoinGecko categories: Smart Contract Platform, Layer 1 (L1), FTX Holdings, Proof of Work (PoW).",
+      "category": "UNDERVALUED_CANDIDATE",
+      "fundamental_score": 82.5,
+      "catalysts": [
+        "Low future dilution overhang (MCap/FDV ratio 1.00).",
+        "Active protocol engineering (206 commits in 4 weeks)."
+      ],
+      "red_flags": [],
+      "severe_red_flag": false,
+      "sources": [
+        {
+          "source_name": "CoinGecko API",
+          "url": "https://www.coingecko.com/en/coins/bitcoin",
+          "published_at": "2026-12-27T18:31:18.967843Z",
+          "fetched_at": "2026-12-27T18:31:18.967843Z"
+        },
+        {
+          "source_name": "GitHub Public API",
+          "url": "https://github.com/bitcoin/bitcoin",
+          "published_at": "2026-12-26T23:35:35Z",
+          "fetched_at": "2026-12-27T18:31:18.967843Z"
+        }
+      ],
+      "summary": "BTC (Layer-1 / Store of Value) classified as UNDERVALUED_CANDIDATE (score 82.5/100). MCap=$1009.70B, FDV=$1009.70B, MCap/FDV=1.0, DevScore=100.0. Unlocks: DATA_UNAVAILABLE (public free-tier APIs do not provide verified cliff vesting tables).",
+      "created_at": "2026-12-27T18:31:19.688707Z"
+    },
+    {
+      "research_id": "fund-1c3defc0e780b8ea",
+      "coin": "ETH",
+      "symbol": "ETHUSDT",
+      "as_of_date": "2026-12-27",
+      "market_cap_usd": 196485903027.0,
+      "fdv_usd": 196485903027.0,
+      "circulating_supply": 122340955.69578342,
+      "total_supply": 122340955.69578342,
+      "max_supply": null,
+      "mcap_fdv_ratio": 1.0,
+      "token_unlock_status": "DATA_UNAVAILABLE (public free-tier APIs do not provide verified cliff vesting tables)",
+      "dev_activity_score": 100.0,
+      "tvl_usd": null,
+      "ecosystem_notes": "GitHub 4w commits: 91 | Unavailable fields: max_supply, token_unlock_schedule, tvl_not_applicable_or_unmapped",
+      "token_utility_notes": "Sector: Layer-1 Smart Contracts. Verified CoinGecko categories: Smart Contract Platform, Layer 1 (L1), Ethereum Ecosystem, FTX Holdings.",
+      "category": "UNDERVALUED_CANDIDATE",
+      "fundamental_score": 82.5,
+      "catalysts": [
+        "Low future dilution overhang (MCap/FDV ratio 1.00).",
+        "Active protocol engineering (91 commits in 4 weeks)."
+      ],
+      "red_flags": [],
+      "severe_red_flag": false,
+      "sources": [
+        {
+          "source_name": "CoinGecko API",
+          "url": "https://www.coingecko.com/en/coins/ethereum",
+          "published_at": "2026-12-27T18:31:19.692883Z",
+          "fetched_at": "2026-12-27T18:31:19.692883Z"
+        },
+        {
+          "source_name": "GitHub Public API",
+          "url": "https://github.com/ethereum/go-ethereum",
+          "published_at": "2026-12-27T11:11:52Z",
+          "fetched_at": "2026-12-27T18:31:19.692883Z"
+        }
+      ],
+      "summary": "ETH (Layer-1 Smart Contracts) classified as UNDERVALUED_CANDIDATE (score 82.5/100). MCap=$196.49B, FDV=$196.49B, MCap/FDV=1.0, DevScore=100.0. Unlocks: DATA_UNAVAILABLE (public free-tier APIs do not provide verified cliff vesting tables).",
+      "created_at": "2026-12-27T18:31:22.326117Z"
+    },
+    {
+      "research_id": "fund-5453a974a28db468",
+      "coin": "SOL",
+      "symbol": "SOLUSDT",
+      "as_of_date": "2026-12-27",
+      "market_cap_usd": 36430464536.0,
+      "fdv_usd": 39073269876.0,
+      "circulating_supply": 596691592.3307225,
+      "total_supply": 639977884.3653564,
+      "max_supply": null,
+      "mcap_fdv_ratio": 0.9324,
+      "token_unlock_status": "DATA_UNAVAILABLE (public free-tier APIs do not provide verified cliff vesting tables)",
+      "dev_activity_score": 86.1,
+      "tvl_usd": null,
+      "ecosystem_notes": "GitHub 4w commits: 300 | Unavailable fields: max_supply, token_unlock_schedule, tvl_not_applicable_or_unmapped",
+      "token_utility_notes": "Sector: Layer-1 Smart Contracts. Verified CoinGecko categories: Smart Contract Platform, Solana Ecosystem, Layer 1 (L1), FTX Holdings.",
+      "category": "UNDERVALUED_CANDIDATE",
+      "fundamental_score": 78.3,
+      "catalysts": [
+        "Low future dilution overhang (MCap/FDV ratio 0.93).",
+        "Active protocol engineering (300 commits in 4 weeks)."
+      ],
+      "red_flags": [],
+      "severe_red_flag": false,
+      "sources": [
+        {
+          "source_name": "CoinGecko API",
+          "url": "https://www.coingecko.com/en/coins/solana",
+          "published_at": "2026-12-27T18:31:22.329848Z",
+          "fetched_at": "2026-12-27T18:31:22.329848Z"
+        },
+        {
+          "source_name": "GitHub Public API",
+          "url": "https://github.com/anza-xyz/agave",
+          "published_at": "2026-12-24T15:01:31Z",
+          "fetched_at": "2026-12-27T18:31:22.329848Z"
+        }
+      ],
+      "summary": "SOL (Layer-1 Smart Contracts) classified as UNDERVALUED_CANDIDATE (score 78.3/100). MCap=$36.43B, FDV=$39.07B, MCap/FDV=0.9324, DevScore=86.1. Unlocks: DATA_UNAVAILABLE (public free-tier APIs do not provide verified cliff vesting tables).",
+      "created_at": "2026-12-27T18:31:24.928589Z"
+    },
+    {
+      "research_id": "fund-f0bda72517a3f649",
+      "coin": "ADA",
+      "symbol": "ADAUSDT",
+      "as_of_date": "2026-12-27",
+      "market_cap_usd": 4773559582.0,
+      "fdv_usd": 5709781217.0,
+      "circulating_supply": 37621438200.25285,
+      "total_supply": 45000000000.0,
+      "max_supply": 45000000000.0,
+      "mcap_fdv_ratio": 0.836,
+      "token_unlock_status": "DATA_UNAVAILABLE (public free-tier APIs do not provide verified cliff vesting tables)",
+      "dev_activity_score": 89.5,
+      "tvl_usd": null,
+      "ecosystem_notes": "GitHub 4w commits: 181 | Unavailable fields: token_unlock_schedule, tvl_not_applicable_or_unmapped",
+      "token_utility_notes": "Sector: Layer-1 Smart Contracts. Verified CoinGecko categories: Smart Contract Platform, Layer 1 (L1), Cardano Ecosystem, Proof of Stake (PoS).",
+      "category": "FUNDAMENTALLY_STRONG",
+      "fundamental_score": 73.3,
+      "catalysts": [
+        "Healthy circulating supply share (MCap/FDV ratio 0.84).",
+        "Active protocol engineering (181 commits in 4 weeks)."
+      ],
+      "red_flags": [],
+      "severe_red_flag": false,
+      "sources": [
+        {
+          "source_name": "CoinGecko API",
+          "url": "https://www.coingecko.com/en/coins/cardano",
+          "published_at": "2026-12-27T18:32:32.855186Z",
+          "fetched_at": "2026-12-27T18:32:32.855186Z"
+        },
+        {
+          "source_name": "GitHub Public API",
+          "url": "https://github.com/IntersectMBO/cardano-node",
+          "published_at": "2026-12-27T05:00:21Z",
+          "fetched_at": "2026-12-27T18:32:32.855186Z"
+        }
+      ],
+      "summary": "ADA (Layer-1 Smart Contracts) classified as FUNDAMENTALLY_STRONG (score 73.3/100). MCap=$4.77B, FDV=$5.71B, MCap/FDV=0.836, DevScore=89.5. Unlocks: DATA_UNAVAILABLE (public free-tier APIs do not provide verified cliff vesting tables).",
+      "created_at": "2026-12-27T18:32:35.295737Z"
+    },
+    {
+      "research_id": "fund-02b555ab5e34e825",
+      "coin": "LINK",
+      "symbol": "LINKUSDT",
+      "as_of_date": "2026-12-27",
+      "market_cap_usd": null,
+      "fdv_usd": null,
+      "circulating_supply": null,
+      "total_supply": null,
+      "max_supply": null,
+      "mcap_fdv_ratio": null,
+      "token_unlock_status": "DATA_UNAVAILABLE (public free-tier APIs do not provide verified cliff vesting tables)",
+      "dev_activity_score": 100.0,
+      "tvl_usd": 1725011787.0,
+      "ecosystem_notes": "DefiLlama TVL: $1,725,011,787 USD | 7d TVL delta: +4.61% | GitHub 4w commits: 94 | Unavailable fields: coingecko_market_data, fdv_usd, max_supply, token_unlock_schedule",
+      "token_utility_notes": "Sector: Oracle / Infrastructure. Verified CoinGecko categories: DATA_UNAVAILABLE.",
+      "category": "INSUFFICIENT_DATA",
+      "fundamental_score": 70.4,
+      "catalysts": [
+        "Active protocol engineering (94 commits in 4 weeks)."
+      ],
+      "red_flags": [
+        "FDV or supply schedule incomplete (DATA_UNAVAILABLE for unlock cliffs)."
+      ],
+      "severe_red_flag": false,
+      "sources": [
+        {
+          "source_name": "DefiLlama API",
+          "url": "https://defillama.com/protocol/chainlink",
+          "published_at": "2026-12-27T18:31:30.092705Z",
+          "fetched_at": "2026-12-27T18:31:30.092705Z"
+        },
+        {
+          "source_name": "GitHub Public API",
+          "url": "https://github.com/smartcontractkit/chainlink",
+          "published_at": "2026-12-27T00:16:12Z",
+          "fetched_at": "2026-12-27T18:31:30.092705Z"
+        }
+      ],
+      "summary": "LINK (Oracle / Infrastructure) classified as INSUFFICIENT_DATA (score 70.4/100). MCap=DATA_UNAVAILABLE, FDV=DATA_UNAVAILABLE, MCap/FDV=N/A, DevScore=100.0. Unlocks: DATA_UNAVAILABLE (public free-tier APIs do not provide verified cliff vesting tables).",
+      "created_at": "2026-12-27T18:31:47.782079Z"
+    },
+    {
+      "research_id": "fund-181ed28fb2e033b0",
+      "coin": "BNB",
+      "symbol": "BNBUSDT",
+      "as_of_date": "2026-12-27",
+      "market_cap_usd": 62011292729.0,
+      "fdv_usd": 62011292729.0,
+      "circulating_supply": 131507794.5,
+      "total_supply": 131507794.5,
+      "max_supply": 200000000.0,
+      "mcap_fdv_ratio": 1.0,
+      "token_unlock_status": "DATA_UNAVAILABLE (public free-tier APIs do not provide verified cliff vesting tables)",
+      "dev_activity_score": 56.8,
+      "tvl_usd": null,
+      "ecosystem_notes": "GitHub 4w commits: 4 | Unavailable fields: token_unlock_schedule, tvl_not_applicable_or_unmapped",
+      "token_utility_notes": "Sector: Exchange / Layer-1 Ecosystem. Verified CoinGecko categories: Smart Contract Platform, Exchange-based Tokens, BNB Chain Ecosystem, Centralized Exchange (CEX) Token.",
+      "category": "FUNDAMENTALLY_STRONG",
+      "fundamental_score": 69.5,
+      "catalysts": [
+        "Low future dilution overhang (MCap/FDV ratio 1.00)."
+      ],
+      "red_flags": [],
+      "severe_red_flag": false,
+      "sources": [
+        {
+          "source_name": "CoinGecko API",
+          "url": "https://www.coingecko.com/en/coins/binancecoin",
+          "published_at": "2026-12-27T18:31:27.366810Z",
+          "fetched_at": "2026-12-27T18:31:27.366810Z"
+        },
+        {
+          "source_name": "GitHub Public API",
+          "url": "https://github.com/bnb-chain/bsc",
+          "published_at": "2026-12-23T03:43:24Z",
+          "fetched_at": "2026-12-27T18:31:27.366810Z"
+        }
+      ],
+      "summary": "BNB (Exchange / Layer-1 Ecosystem) classified as FUNDAMENTALLY_STRONG (score 69.5/100). MCap=$62.01B, FDV=$62.01B, MCap/FDV=1.0, DevScore=56.8. Unlocks: DATA_UNAVAILABLE (public free-tier APIs do not provide verified cliff vesting tables).",
+      "created_at": "2026-12-27T18:31:30.089112Z"
+    },
+    {
+      "research_id": "fund-c6e62151ab5af919",
+      "coin": "SUI",
+      "symbol": "SUIUSDT",
+      "as_of_date": "2026-12-27",
+      "market_cap_usd": null,
+      "fdv_usd": null,
+      "circulating_supply": null,
+      "total_supply": null,
+      "max_supply": null,
+      "mcap_fdv_ratio": null,
+      "token_unlock_status": "DATA_UNAVAILABLE (public free-tier APIs do not provide verified cliff vesting tables)",
+      "dev_activity_score": 100.0,
+      "tvl_usd": null,
+      "ecosystem_notes": "GitHub 4w commits: 131 | Unavailable fields: coingecko_market_data, fdv_usd, max_supply, token_unlock_schedule, tvl_not_applicable_or_unmapped",
+      "token_utility_notes": "Sector: Layer-1 Move Smart Contracts. Verified CoinGecko categories: DATA_UNAVAILABLE.",
+      "category": "INSUFFICIENT_DATA",
+      "fundamental_score": 66.5,
+      "catalysts": [
+        "Active protocol engineering (131 commits in 4 weeks)."
+      ],
+      "red_flags": [
+        "FDV or supply schedule incomplete (DATA_UNAVAILABLE for unlock cliffs)."
+      ],
+      "severe_red_flag": false,
+      "sources": [
+        {
+          "source_name": "GitHub Public API",
+          "url": "https://github.com/MystenLabs/sui",
+          "published_at": "2026-12-24T14:26:38Z",
+          "fetched_at": "2026-12-27T18:32:05.308381Z"
+        }
+      ],
+      "summary": "SUI (Layer-1 Move Smart Contracts) classified as INSUFFICIENT_DATA (score 66.5/100). MCap=DATA_UNAVAILABLE, FDV=DATA_UNAVAILABLE, MCap/FDV=N/A, DevScore=100.0. Unlocks: DATA_UNAVAILABLE (public free-tier APIs do not provide verified cliff vesting tables).",
+      "created_at": "2026-12-27T18:32:22.919455Z"
+    },
+    {
+      "research_id": "fund-441c1511fb6fba03",
+      "coin": "AVAX",
+      "symbol": "AVAXUSDT",
+      "as_of_date": "2026-12-27",
+      "market_cap_usd": null,
+      "fdv_usd": null,
+      "circulating_supply": null,
+      "total_supply": null,
+      "max_supply": null,
+      "mcap_fdv_ratio": null,
+      "token_unlock_status": "DATA_UNAVAILABLE (public free-tier APIs do not provide verified cliff vesting tables)",
+      "dev_activity_score": 75.0,
+      "tvl_usd": null,
+      "ecosystem_notes": "GitHub 4w commits: 51 | Unavailable fields: coingecko_market_data, fdv_usd, max_supply, token_unlock_schedule, tvl_not_applicable_or_unmapped",
+      "token_utility_notes": "Sector: Layer-1 Smart Contracts. Verified CoinGecko categories: DATA_UNAVAILABLE.",
+      "category": "INSUFFICIENT_DATA",
+      "fundamental_score": 59.0,
+      "catalysts": [
+        "Active protocol engineering (51 commits in 4 weeks)."
+      ],
+      "red_flags": [
+        "FDV or supply schedule incomplete (DATA_UNAVAILABLE for unlock cliffs)."
+      ],
+      "severe_red_flag": false,
+      "sources": [
+        {
+          "source_name": "GitHub Public API",
+          "url": "https://github.com/ava-labs/avalanchego",
+          "published_at": "2026-12-27T18:26:10Z",
+          "fetched_at": "2026-12-27T18:31:47.785510Z"
+        }
+      ],
+      "summary": "AVAX (Layer-1 Smart Contracts) classified as INSUFFICIENT_DATA (score 59.0/100). MCap=DATA_UNAVAILABLE, FDV=DATA_UNAVAILABLE, MCap/FDV=N/A, DevScore=75.0. Unlocks: DATA_UNAVAILABLE (public free-tier APIs do not provide verified cliff vesting tables).",
+      "created_at": "2026-12-27T18:32:05.304355Z"
+    },
+    {
+      "research_id": "fund-21091c27d09c8e2e",
+      "coin": "XRP",
+      "symbol": "XRPUSDT",
+      "as_of_date": "2026-12-27",
+      "market_cap_usd": 51403596504.0,
+      "fdv_usd": 80625707711.0,
+      "circulating_supply": 63746614746.0,
+      "total_supply": 99985531706.0,
+      "max_supply": 100000000000.0,
+      "mcap_fdv_ratio": 0.6376,
+      "token_unlock_status": "DATA_UNAVAILABLE (public free-tier APIs do not provide verified cliff vesting tables)",
+      "dev_activity_score": null,
+      "tvl_usd": null,
+      "ecosystem_notes": "Unavailable fields: token_unlock_schedule, tvl_not_applicable_or_unmapped",
+      "token_utility_notes": "Sector: Payments / Settlement. Verified CoinGecko categories: Smart Contract Platform, Layer 1 (L1), FTX Holdings, Pantera Capital Portfolio.",
+      "category": "FAIRLY_VALUED",
+      "fundamental_score": 53.3,
+      "catalysts": [],
+      "red_flags": [
+        "Moderate unlock/emission overhang (MCap/FDV ratio 0.64)."
+      ],
+      "severe_red_flag": false,
+      "sources": [
+        {
+          "source_name": "CoinGecko API",
+          "url": "https://www.coingecko.com/en/coins/ripple",
+          "published_at": "2026-12-27T18:31:24.943850Z",
+          "fetched_at": "2026-12-27T18:31:24.943850Z"
+        },
+        {
+          "source_name": "GitHub Public API",
+          "url": "https://github.com/XRPLF/rippled",
+          "published_at": "2026-12-27T18:31:24.943850Z",
+          "fetched_at": "2026-12-27T18:31:24.943850Z"
+        }
+      ],
+      "summary": "XRP (Payments / Settlement) classified as FAIRLY_VALUED (score 53.3/100). MCap=$51.40B, FDV=$80.63B, MCap/FDV=0.6376, DevScore=N/A. Unlocks: DATA_UNAVAILABLE (public free-tier APIs do not provide verified cliff vesting tables).",
+      "created_at": "2026-12-27T18:31:27.362867Z"
+    },
+    {
+      "research_id": "fund-f5d2f604df367029",
+      "coin": "AAVE",
+      "symbol": "AAVEUSDT",
+      "as_of_date": "2026-12-27",
+      "market_cap_usd": 1485228168.0,
+      "fdv_usd": 1538391802.0,
+      "circulating_supply": 15447073.141639208,
+      "total_supply": 16000000.0,
+      "max_supply": 16000000.0,
+      "mcap_fdv_ratio": 0.9654,
+      "token_unlock_status": "DATA_UNAVAILABLE (public free-tier APIs do not provide verified cliff vesting tables)",
+      "dev_activity_score": 18.0,
+      "tvl_usd": 14445945325.0,
+      "ecosystem_notes": "DefiLlama TVL: $14,445,945,325 USD | 7d TVL delta: +4.35% | GitHub 4w commits: 0 | Unavailable fields: token_unlock_schedule",
+      "token_utility_notes": "Sector: DeFi Lending. Verified CoinGecko categories: Decentralized Finance (DeFi), Yield Farming, BNB Chain Ecosystem, Lending/Borrowing Protocols.",
+      "category": "WEAK_FUNDAMENTALS",
+      "fundamental_score": 39.0,
+      "catalysts": [
+        "Low future dilution overhang (MCap/FDV ratio 0.97).",
+        "Strong on-chain capital efficiency: TVL ($14.45B) >= Market Cap (TVL/MCap=9.73)."
+      ],
+      "red_flags": [
+        "Stale core repository: no commits pushed in 845 days."
+      ],
+      "severe_red_flag": true,
+      "sources": [
+        {
+          "source_name": "CoinGecko API",
+          "url": "https://www.coingecko.com/en/coins/aave",
+          "published_at": "2026-12-27T18:32:22.922801Z",
+          "fetched_at": "2026-12-27T18:32:22.922801Z"
+        },
+        {
+          "source_name": "DefiLlama API",
+          "url": "https://defillama.com/protocol/aave",
+          "published_at": "2026-12-27T18:32:22.922801Z",
+          "fetched_at": "2026-12-27T18:32:22.922801Z"
+        },
+        {
+          "source_name": "GitHub Public API",
+          "url": "https://github.com/aave/aave-v3-core",
+          "published_at": "2024-09-03T13:56:47Z",
+          "fetched_at": "2026-12-27T18:32:22.922801Z"
+        }
+      ],
+      "summary": "AAVE (DeFi Lending) classified as WEAK_FUNDAMENTALS (score 39.0/100). MCap=$1.49B, FDV=$1.54B, MCap/FDV=0.9654, DevScore=18.0. Unlocks: DATA_UNAVAILABLE (public free-tier APIs do not provide verified cliff vesting tables).",
+      "created_at": "2026-12-27T18:32:32.832522Z"
+    }
+  ],
+  "recent_signals": [
+    {
+      "signal_id": "sig-ddfa2d131d8341",
+      "signal_hash": "b7b0a5aeb845d12ad30b5f23b8e8f90c",
+      "run_id": "run-20261227T183118Z-3f45af",
+      "symbol": "ADAUSDT",
+      "strategy_name": "ema_trend_following",
+      "timeframe": "4h",
+      "signal_class": "RESEARCH_OPINION",
+      "action": "CLOSE_LONG",
+      "entry_price": 0.1274,
+      "stop_loss": null,
+      "target_price": null,
+      "risk_reward": null,
+      "requested_leverage": 1.0,
+      "order_type": "MARKET",
+      "confidence": 0.68,
+      "indicators_used": [
+        "EMA_FAST_BELOW_MID",
+        "MACD_HIST_NEGATIVE",
+        "CLOSE_BELOW_EMA_MID"
+      ],
+      "reasoning": "Close Long: EMA9 crossed below EMA20 with negative MACD histogram.",
+      "created_at": "2026-12-27T18:32:37.174934Z"
+    },
+    {
+      "signal_id": "sig-4e03d915ac8241",
+      "signal_hash": "4ba71fde1025430c6701d81bffc973cf",
+      "run_id": "run-20261227T183118Z-3f45af",
+      "symbol": "AAVEUSDT",
+      "strategy_name": "btc_regime_altcoin",
+      "timeframe": "4h",
+      "signal_class": "RESEARCH_OPINION",
+      "action": "CLOSE_SHORT",
+      "entry_price": 94.89,
+      "stop_loss": null,
+      "target_price": null,
+      "risk_reward": null,
+      "requested_leverage": 1.0,
+      "order_type": "MARKET",
+      "confidence": 0.72,
+      "indicators_used": [
+        "BTC_REGIME_BULLISH",
+        "ALT_ABOVE_EMA_20"
+      ],
+      "reasoning": "Close Short: BTC flipped BULLISH and AAVEUSDT reclaimed EMA20.",
+      "created_at": "2026-12-27T18:32:37.125874Z"
+    },
+    {
+      "signal_id": "sig-cf727240801144",
+      "signal_hash": "304bb9a03c4984a539e820321b5851d6",
+      "run_id": "run-20261227T183118Z-3f45af",
+      "symbol": "AAVEUSDT",
+      "strategy_name": "momentum_trading",
+      "timeframe": "1d",
+      "signal_class": "RESEARCH_OPINION",
+      "action": "CLOSE_SHORT",
+      "entry_price": 94.89,
+      "stop_loss": null,
+      "target_price": null,
+      "risk_reward": null,
+      "requested_leverage": 1.0,
+      "order_type": "MARKET",
+      "confidence": 0.69,
+      "indicators_used": [
+        "ROC_POSITIVE",
+        "CLOSE_ABOVE_EMA_SHORT",
+        "MACD_BULLISH"
+      ],
+      "reasoning": "Close Short: momentum flipped positive (ROC +2.55%), close > EMA20.",
+      "created_at": "2026-12-27T18:32:37.114787Z"
+    },
+    {
+      "signal_id": "sig-bd7b0389c82940",
+      "signal_hash": "c1eee2414adfc8935408ddb33150dbd7",
+      "run_id": "run-20261227T183118Z-3f45af",
+      "symbol": "AAVEUSDT",
+      "strategy_name": "ema_trend_following",
+      "timeframe": "4h",
+      "signal_class": "RESEARCH_OPINION",
+      "action": "CLOSE_SHORT",
+      "entry_price": 94.89,
+      "stop_loss": null,
+      "target_price": null,
+      "risk_reward": null,
+      "requested_leverage": 1.0,
+      "order_type": "MARKET",
+      "confidence": 0.68,
+      "indicators_used": [
+        "EMA_FAST_ABOVE_MID",
+        "MACD_HIST_POSITIVE",
+        "CLOSE_ABOVE_EMA_MID"
+      ],
+      "reasoning": "Close Short: EMA9 crossed above EMA20 with positive MACD histogram.",
+      "created_at": "2026-12-27T18:32:37.085965Z"
+    },
+    {
+      "signal_id": "sig-64a17bf3aa394e",
+      "signal_hash": "1f348d0ac67ce9d9c997b3edb72b7875",
+      "run_id": "run-20261227T183118Z-3f45af",
+      "symbol": "SUIUSDT",
+      "strategy_name": "btc_regime_altcoin",
+      "timeframe": "4h",
+      "signal_class": "RESEARCH_OPINION",
+      "action": "CLOSE_SHORT",
+      "entry_price": 0.5767,
+      "stop_loss": null,
+      "target_price": null,
+      "risk_reward": null,
+      "requested_leverage": 1.0,
+      "order_type": "MARKET",
+      "confidence": 0.72,
+      "indicators_used": [
+        "BTC_REGIME_BULLISH",
+        "ALT_ABOVE_EMA_20"
+      ],
+      "reasoning": "Close Short: BTC flipped BULLISH and SUIUSDT reclaimed EMA20.",
+      "created_at": "2026-12-27T18:32:37.034105Z"
+    },
+    {
+      "signal_id": "sig-b43d7f489e4b4e",
+      "signal_hash": "fc4d20dd10ab1aa933a8d89fc327b7c6",
+      "run_id": "run-20261227T183118Z-3f45af",
+      "symbol": "AVAXUSDT",
+      "strategy_name": "ema_trend_following",
+      "timeframe": "4h",
+      "signal_class": "RESEARCH_OPINION",
+      "action": "CLOSE_LONG",
+      "entry_price": 5.752,
+      "stop_loss": null,
+      "target_price": null,
+      "risk_reward": null,
+      "requested_leverage": 1.0,
+      "order_type": "MARKET",
+      "confidence": 0.68,
+      "indicators_used": [
+        "EMA_FAST_BELOW_MID",
+        "MACD_HIST_NEGATIVE",
+        "CLOSE_BELOW_EMA_MID"
+      ],
+      "reasoning": "Close Long: EMA9 crossed below EMA20 with negative MACD histogram.",
+      "created_at": "2026-12-27T18:32:36.907955Z"
+    },
+    {
+      "signal_id": "sig-097905b0bfc245",
+      "signal_hash": "b42a69f4d813c10cb435fd669e944944",
+      "run_id": "run-20261227T183118Z-3f45af",
+      "symbol": "LINKUSDT",
+      "strategy_name": "btc_regime_altcoin",
+      "timeframe": "4h",
+      "signal_class": "RESEARCH_OPINION",
+      "action": "CLOSE_SHORT",
+      "entry_price": 7.89,
+      "stop_loss": null,
+      "target_price": null,
+      "risk_reward": null,
+      "requested_leverage": 1.0,
+      "order_type": "MARKET",
+      "confidence": 0.72,
+      "indicators_used": [
+        "BTC_REGIME_BULLISH",
+        "ALT_ABOVE_EMA_20"
+      ],
+      "reasoning": "Close Short: BTC flipped BULLISH and LINKUSDT reclaimed EMA20.",
+      "created_at": "2026-12-27T18:32:36.852402Z"
+    },
+    {
+      "signal_id": "sig-a744f2f2386245",
+      "signal_hash": "413a16dc7fbb1fecc4c34ee06ff5863d",
+      "run_id": "run-20261227T183118Z-3f45af",
+      "symbol": "BNBUSDT",
+      "strategy_name": "btc_regime_altcoin",
+      "timeframe": "4h",
+      "signal_class": "RESEARCH_OPINION",
+      "action": "CLOSE_SHORT",
+      "entry_price": 466.79,
+      "stop_loss": null,
+      "target_price": null,
+      "risk_reward": null,
+      "requested_leverage": 1.0,
+      "order_type": "MARKET",
+      "confidence": 0.72,
+      "indicators_used": [
+        "BTC_REGIME_BULLISH",
+        "ALT_ABOVE_EMA_20"
+      ],
+      "reasoning": "Close Short: BTC flipped BULLISH and BNBUSDT reclaimed EMA20.",
+      "created_at": "2026-12-27T18:32:36.753064Z"
+    },
+    {
+      "signal_id": "sig-c997ae7d07ed42",
+      "signal_hash": "1a569f452c135e7d95fbcd1d19791559",
+      "run_id": "run-20261227T183118Z-3f45af",
+      "symbol": "XRPUSDT",
+      "strategy_name": "btc_regime_altcoin",
+      "timeframe": "4h",
+      "signal_class": "RESEARCH_OPINION",
+      "action": "CLOSE_SHORT",
+      "entry_price": 0.8084,
+      "stop_loss": null,
+      "target_price": null,
+      "risk_reward": null,
+      "requested_leverage": 1.0,
+      "order_type": "MARKET",
+      "confidence": 0.72,
+      "indicators_used": [
+        "BTC_REGIME_BULLISH",
+        "ALT_ABOVE_EMA_20"
+      ],
+      "reasoning": "Close Short: BTC flipped BULLISH and XRPUSDT reclaimed EMA20.",
+      "created_at": "2026-12-27T18:32:36.651592Z"
+    },
+    {
+      "signal_id": "sig-76fa53668c9a42",
+      "signal_hash": "92f1e7f3d69f16039c37a66b620cdc78",
+      "run_id": "run-20261227T183118Z-3f45af",
+      "symbol": "XRPUSDT",
+      "strategy_name": "momentum_trading",
+      "timeframe": "1d",
+      "signal_class": "RESEARCH_OPINION",
+      "action": "CLOSE_SHORT",
+      "entry_price": 0.8106,
+      "stop_loss": null,
+      "target_price": null,
+      "risk_reward": null,
+      "requested_leverage": 1.0,
+      "order_type": "MARKET",
+      "confidence": 0.69,
+      "indicators_used": [
+        "ROC_POSITIVE",
+        "CLOSE_ABOVE_EMA_SHORT",
+        "MACD_BULLISH"
+      ],
+      "reasoning": "Close Short: momentum flipped positive (ROC +3.01%), close > EMA20.",
+      "created_at": "2026-12-27T18:32:36.554248Z"
+    },
+    {
+      "signal_id": "sig-5971530b9e4d4d",
+      "signal_hash": "391ebcbca27c550212f62c62e6f3e692",
+      "run_id": "run-20261227T183118Z-3f45af",
+      "symbol": "ETHUSDT",
+      "strategy_name": "momentum_trading",
+      "timeframe": "1d",
+      "signal_class": "RESEARCH_OPINION",
+      "action": "CLOSE_SHORT",
+      "entry_price": 1578.58,
+      "stop_loss": null,
+      "target_price": null,
+      "risk_reward": null,
+      "requested_leverage": 1.0,
+      "order_type": "MARKET",
+      "confidence": 0.69,
+      "indicators_used": [
+        "ROC_POSITIVE",
+        "CLOSE_ABOVE_EMA_SHORT",
+        "MACD_BULLISH"
+      ],
+      "reasoning": "Close Short: momentum flipped positive (ROC +8.97%), close > EMA20.",
+      "created_at": "2026-12-27T18:32:36.199083Z"
+    },
+    {
+      "signal_id": "sig-68a4dba8c79442",
+      "signal_hash": "b67038b0c3aff49eb11dde3c838ef946",
+      "run_id": "run-20261227T180347Z-e67976",
+      "symbol": "ZECUSDT",
+      "strategy_name": "btc_regime_altcoin",
+      "timeframe": "4h",
+      "signal_class": "RESEARCH_OPINION",
+      "action": "CLOSE_SHORT",
+      "entry_price": 808.96,
+      "stop_loss": null,
+      "target_price": null,
+      "risk_reward": null,
+      "requested_leverage": 1.0,
+      "order_type": "MARKET",
+      "confidence": 0.72,
+      "indicators_used": [
+        "BTC_REGIME_BULLISH",
+        "ALT_ABOVE_EMA_20"
+      ],
+      "reasoning": "Close Short: BTC flipped BULLISH and ZECUSDT reclaimed EMA20.",
+      "created_at": "2026-12-27T18:03:58.002728Z"
+    },
+    {
+      "signal_id": "sig-475128ab431a4d",
+      "signal_hash": "80a9b0536957a9f6b91fd4fc7e1c216d",
+      "run_id": "run-20261227T180347Z-e67976",
+      "symbol": "ZECUSDT",
+      "strategy_name": "ema_trend_following",
+      "timeframe": "4h",
+      "signal_class": "RESEARCH_OPINION",
+      "action": "CLOSE_SHORT",
+      "entry_price": 808.96,
+      "stop_loss": null,
+      "target_price": null,
+      "risk_reward": null,
+      "requested_leverage": 1.0,
+      "order_type": "MARKET",
+      "confidence": 0.68,
+      "indicators_used": [
+        "EMA_FAST_ABOVE_MID",
+        "MACD_HIST_POSITIVE",
+        "CLOSE_ABOVE_EMA_MID"
+      ],
+      "reasoning": "Close Short: EMA9 crossed above EMA20 with positive MACD histogram.",
+      "created_at": "2026-12-27T18:03:57.939882Z"
+    },
+    {
+      "signal_id": "sig-630490cc680b4b",
+      "signal_hash": "308ad76fde35bc1236ec1f79b8c8b804",
+      "run_id": "run-20261227T180347Z-e67976",
+      "symbol": "SOLUSDT",
+      "strategy_name": "btc_regime_altcoin",
+      "timeframe": "4h",
+      "signal_class": "RESEARCH_OPINION",
+      "action": "CLOSE_SHORT",
+      "entry_price": 60.54,
+      "stop_loss": null,
+      "target_price": null,
+      "risk_reward": null,
+      "requested_leverage": 1.0,
+      "order_type": "MARKET",
+      "confidence": 0.72,
+      "indicators_used": [
+        "BTC_REGIME_BULLISH",
+        "ALT_ABOVE_EMA_20"
+      ],
+      "reasoning": "Close Short: BTC flipped BULLISH and SOLUSDT reclaimed EMA20.",
+      "created_at": "2026-12-27T18:03:57.867568Z"
+    },
+    {
+      "signal_id": "sig-c92c77468f3547",
+      "signal_hash": "05ddd062bffb23d95e5d25b5ce23ebac",
+      "run_id": "run-20261227T180347Z-e67976",
+      "symbol": "ETHUSDT",
+      "strategy_name": "btc_regime_altcoin",
+      "timeframe": "4h",
+      "signal_class": "RESEARCH_OPINION",
+      "action": "CLOSE_SHORT",
+      "entry_price": 1588.39,
+      "stop_loss": null,
+      "target_price": null,
+      "risk_reward": null,
+      "requested_leverage": 1.0,
+      "order_type": "MARKET",
+      "confidence": 0.72,
+      "indicators_used": [
+        "BTC_REGIME_BULLISH",
+        "ALT_ABOVE_EMA_20"
+      ],
+      "reasoning": "Close Short: BTC flipped BULLISH and ETHUSDT reclaimed EMA20.",
+      "created_at": "2026-12-27T18:03:57.739830Z"
+    },
+    {
+      "signal_id": "sig-1470bb04b44d4a",
+      "signal_hash": "efefa8490c1ced656ee34a62b1e568e4",
+      "run_id": "run-20261227T180347Z-e67976",
+      "symbol": "ETHUSDT",
+      "strategy_name": "momentum_trading",
+      "timeframe": "1d",
+      "signal_class": "RESEARCH_OPINION",
+      "action": "CLOSE_SHORT",
+      "entry_price": 1588.39,
+      "stop_loss": null,
+      "target_price": null,
+      "risk_reward": null,
+      "requested_leverage": 1.0,
+      "order_type": "MARKET",
+      "confidence": 0.69,
+      "indicators_used": [
+        "ROC_POSITIVE",
+        "CLOSE_ABOVE_EMA_SHORT",
+        "MACD_BULLISH"
+      ],
+      "reasoning": "Close Short: momentum flipped positive (ROC +5.24%), close > EMA20.",
+      "created_at": "2026-12-27T18:03:57.723772Z"
+    },
+    {
+      "signal_id": "sig-69e29820f2de43",
+      "signal_hash": "f56d252f8483c472a3f94e9920e5612f",
+      "run_id": "run-20261227T180347Z-e67976",
+      "symbol": "ETHUSDT",
+      "strategy_name": "rsi_mean_reversion",
+      "timeframe": "1h",
+      "signal_class": "RESEARCH_OPINION",
+      "action": "CLOSE_LONG",
+      "entry_price": 1609.33,
+      "stop_loss": null,
+      "target_price": null,
+      "risk_reward": null,
+      "requested_leverage": 1.0,
+      "order_type": "MARKET",
+      "confidence": 0.66,
+      "indicators_used": [
+        "RSI_LONG_MEAN_EXIT",
+        "BOLLINGER_MID_RECLAIMED"
+      ],
+      "reasoning": "Close Long: RSI recovered to 65.8 (>= 60.0) above BB mid (1587.3105).",
+      "created_at": "2026-12-27T18:03:57.695163Z"
+    },
+    {
+      "signal_id": "sig-b2a96f1be6f341",
+      "signal_hash": "386995e12360d85fdc3572ccee58b1b8",
+      "run_id": "run-20261227T180347Z-e67976",
+      "symbol": "ETHUSDT",
+      "strategy_name": "ema_trend_following",
+      "timeframe": "4h",
+      "signal_class": "RESEARCH_OPINION",
+      "action": "CLOSE_SHORT",
+      "entry_price": 1588.39,
+      "stop_loss": null,
+      "target_price": null,
+      "risk_reward": null,
+      "requested_leverage": 1.0,
+      "order_type": "MARKET",
+      "confidence": 0.68,
+      "indicators_used": [
+        "EMA_FAST_ABOVE_MID",
+        "MACD_HIST_POSITIVE",
+        "CLOSE_ABOVE_EMA_MID"
+      ],
+      "reasoning": "Close Short: EMA9 crossed above EMA20 with positive MACD histogram.",
+      "created_at": "2026-12-27T18:03:57.679888Z"
+    },
+    {
+      "signal_id": "sig-37861230b12f41",
+      "signal_hash": "fe2af41dedbb10e58c80abb7b2060bd2",
+      "run_id": "run-20261227T180347Z-e67976",
+      "symbol": "BTCUSDT",
+      "strategy_name": "momentum_trading",
+      "timeframe": "1d",
+      "signal_class": "RESEARCH_OPINION",
+      "action": "CLOSE_SHORT",
+      "entry_price": 49184.4,
+      "stop_loss": null,
+      "target_price": null,
+      "risk_reward": null,
+      "requested_leverage": 1.0,
+      "order_type": "MARKET",
+      "confidence": 0.69,
+      "indicators_used": [
+        "ROC_POSITIVE",
+        "CLOSE_ABOVE_EMA_SHORT",
+        "MACD_BULLISH"
+      ],
+      "reasoning": "Close Short: momentum flipped positive (ROC +3.97%), close > EMA20.",
+      "created_at": "2026-12-27T18:03:57.607123Z"
+    },
+    {
+      "signal_id": "sig-61edfb6ec8ff40",
+      "signal_hash": "d2f48c9ca13f50fec595ca86396d6891",
+      "run_id": "run-20261227T180347Z-e67976",
+      "symbol": "BTCUSDT",
+      "strategy_name": "rsi_mean_reversion",
+      "timeframe": "1h",
+      "signal_class": "RESEARCH_OPINION",
+      "action": "CLOSE_LONG",
+      "entry_price": 50159.6,
+      "stop_loss": null,
+      "target_price": null,
+      "risk_reward": null,
+      "requested_leverage": 1.0,
+      "order_type": "MARKET",
+      "confidence": 0.66,
+      "indicators_used": [
+        "RSI_LONG_MEAN_EXIT",
+        "BOLLINGER_MID_RECLAIMED"
+      ],
+      "reasoning": "Close Long: RSI recovered to 64.4 (>= 60.0) above BB mid (49553.6600).",
+      "created_at": "2026-12-27T18:03:57.578492Z"
+    },
+    {
+      "signal_id": "sig-931a10d214a043",
+      "signal_hash": "91c89ee48c5ef596a21c9963ed3cb78c",
+      "run_id": "run-20261227T180347Z-e67976",
+      "symbol": "BTCUSDT",
+      "strategy_name": "ema_trend_following",
+      "timeframe": "4h",
+      "signal_class": "RESEARCH_OPINION",
+      "action": "CLOSE_SHORT",
+      "entry_price": 49260.9,
+      "stop_loss": null,
+      "target_price": null,
+      "risk_reward": null,
+      "requested_leverage": 1.0,
+      "order_type": "MARKET",
+      "confidence": 0.68,
+      "indicators_used": [
+        "EMA_FAST_ABOVE_MID",
+        "MACD_HIST_POSITIVE",
+        "CLOSE_ABOVE_EMA_MID"
+      ],
+      "reasoning": "Close Short: EMA9 crossed above EMA20 with positive MACD histogram.",
+      "created_at": "2026-12-27T18:03:57.562752Z"
+    }
+  ],
+  "recent_decisions": [
+    {
+      "decision_id": "dec-66b1b1d0ebf147",
+      "run_id": "run-20261227T183118Z-3f45af",
+      "symbol": "PORTFOLIO",
+      "agent_name": "PerformanceAuditorAgent",
+      "decision": "PERFORMANCE_AUDIT_COMPLETE",
+      "confidence": 1.0,
+      "disagreement_flag": false,
+      "disagreement_details": null,
+      "reasoning": "Independent Audit (1d paper streak, 0 risk breaches): Equity=$100.00 USDT (Net $+0.0000 USDT), Closed trades=0, PF=0.00, MaxDD=0.00%. Discontinue=0, NeedsTesting=5, ExtendedPaper=0, ManualReviewEligible=0.",
+      "evidence": {
+        "consecutive_days": 1,
+        "risk_breaches": 0,
+        "best_strategy": null,
+        "worst_strategy": null,
+        "decisions": {
+          "btc_regime_altcoin": "NEEDS MORE TESTING",
+          "ema_trend_following": "NEEDS MORE TESTING",
+          "momentum_trading": "NEEDS MORE TESTING",
+          "rsi_mean_reversion": "NEEDS MORE TESTING",
+          "volume_confirmed_breakout": "NEEDS MORE TESTING"
+        }
+      },
+      "created_at": "2026-12-27T18:32:37.217565Z"
+    },
+    {
+      "decision_id": "dec-548d2df3ae504f",
+      "run_id": "run-20261227T183118Z-3f45af",
+      "symbol": "ADAUSDT",
+      "agent_name": "StrategyResearchAgent",
+      "decision": "CANDIDATES_1",
+      "confidence": 0.68,
+      "disagreement_flag": false,
+      "disagreement_details": null,
+      "reasoning": "Evaluated 5 strategies on ADAUSDT; produced 1 candidate signals: ema_trend_following:CLOSE_LONG",
+      "evidence": {
+        "signals": [
+          {
+            "strategy": "ema_trend_following",
+            "action": "CLOSE_LONG",
+            "confidence": 0.68
+          }
+        ]
+      },
+      "created_at": "2026-12-27T18:32:37.212750Z"
+    },
+    {
+      "decision_id": "dec-3e7fbadbfdad47",
+      "run_id": "run-20261227T183118Z-3f45af",
+      "symbol": "ADAUSDT",
+      "agent_name": "TechnicalAnalysisAgent",
+      "decision": "TECH_HOLD",
+      "confidence": 0.467,
+      "disagreement_flag": false,
+      "disagreement_details": null,
+      "reasoning": "MTF Technical (ADAUSDT): bias=HOLD, alignment=MIXED, score=-0.19 across [15m=+0.45(CONSOLIDATION), 1h=-0.35(CONSOLIDATION), 4h=-0.10(CONSOLIDATION), 1d=-0.55(CONSOLIDATION)]. Anchor 4h close=$0.1274, RSI=48.2, support=0.1237, resistance=0.134. Factors (0): none.",
+      "evidence": {
+        "alignment": "MIXED",
+        "weighted_bias_score": -0.193,
+        "entry_price": 0.1274,
+        "stop_loss": null,
+        "target_price": null,
+        "risk_reward": null,
+        "confirming_factors_count": 0
+      },
+      "created_at": "2026-12-27T18:32:37.163809Z"
+    },
+    {
+      "decision_id": "dec-8858088df8914f",
+      "run_id": "run-20261227T183118Z-3f45af",
+      "symbol": "AAVEUSDT",
+      "agent_name": "StrategyResearchAgent",
+      "decision": "CANDIDATES_3",
+      "confidence": 0.72,
+      "disagreement_flag": false,
+      "disagreement_details": null,
+      "reasoning": "Evaluated 5 strategies on AAVEUSDT; produced 3 candidate signals: ema_trend_following:CLOSE_SHORT, momentum_trading:CLOSE_SHORT, btc_regime_altcoin:CLOSE_SHORT",
+      "evidence": {
+        "signals": [
+          {
+            "strategy": "ema_trend_following",
+            "action": "CLOSE_SHORT",
+            "confidence": 0.68
+          },
+          {
+            "strategy": "momentum_trading",
+            "action": "CLOSE_SHORT",
+            "confidence": 0.69
+          },
+          {
+            "strategy": "btc_regime_altcoin",
+            "action": "CLOSE_SHORT",
+            "confidence": 0.72
+          }
+        ]
+      },
+      "created_at": "2026-12-27T18:32:37.127479Z"
+    },
+    {
+      "decision_id": "dec-1aa483126cfc41",
+      "run_id": "run-20261227T183118Z-3f45af",
+      "symbol": "AAVEUSDT",
+      "agent_name": "TechnicalAnalysisAgent",
+      "decision": "TECH_LONG",
+      "confidence": 0.765,
+      "disagreement_flag": false,
+      "disagreement_details": null,
+      "reasoning": "MTF Technical (AAVEUSDT): bias=LONG, alignment=ALIGNED_BULLISH, score=+0.70 across [15m=+0.90(BULLISH_HH_HL), 1h=+0.75(CONSOLIDATION), 4h=+0.90(BULLISH_HH_HL), 1d=+0.25(BULLISH_HH_HL)]. Anchor 4h close=$94.8900, RSI=55.3, support=94.34, resistance=95.9. Factors (16): 15m:ABOVE_VWAP, 15m:EMA_20_ABOVE_50, 15m:MACD_BULLISH, 15m:RSI_BULLISH_ZONE, 15m:STRUCTURE_HH_HL, 1d:ABOVE_VWAP.",
+      "evidence": {
+        "alignment": "ALIGNED_BULLISH",
+        "weighted_bias_score": 0.7,
+        "entry_price": 94.89,
+        "stop_loss": 93.8683,
+        "target_price": 102.228234,
+        "risk_reward": 7.18,
+        "confirming_factors_count": 16
+      },
+      "created_at": "2026-12-27T18:32:37.074327Z"
+    },
+    {
+      "decision_id": "dec-504fdb3e4f2d44",
+      "run_id": "run-20261227T183118Z-3f45af",
+      "symbol": "SUIUSDT",
+      "agent_name": "StrategyResearchAgent",
+      "decision": "CANDIDATES_1",
+      "confidence": 0.72,
+      "disagreement_flag": false,
+      "disagreement_details": null,
+      "reasoning": "Evaluated 5 strategies on SUIUSDT; produced 1 candidate signals: btc_regime_altcoin:CLOSE_SHORT",
+      "evidence": {
+        "signals": [
+          {
+            "strategy": "btc_regime_altcoin",
+            "action": "CLOSE_SHORT",
+            "confidence": 0.72
+          }
+        ]
+      },
+      "created_at": "2026-12-27T18:32:37.036643Z"
+    },
+    {
+      "decision_id": "dec-e5a784511c1c4f",
+      "run_id": "run-20261227T183118Z-3f45af",
+      "symbol": "SUIUSDT",
+      "agent_name": "TechnicalAnalysisAgent",
+      "decision": "TECH_HOLD",
+      "confidence": 0.429,
+      "disagreement_flag": false,
+      "disagreement_details": null,
+      "reasoning": "MTF Technical (SUIUSDT): bias=HOLD, alignment=MIXED, score=+0.08 across [15m=-0.45(CONSOLIDATION), 1h=+0.60(BULLISH_HH_HL), 4h=+0.25(BULLISH_HH_HL), 1d=-0.35(CONSOLIDATION)]. Anchor 4h close=$0.5767, RSI=50.2, support=0.5441, resistance=0.5942. Factors (0): none.",
+      "evidence": {
+        "alignment": "MIXED",
+        "weighted_bias_score": 0.082,
+        "entry_price": 0.5767,
+        "stop_loss": null,
+        "target_price": null,
+        "risk_reward": null,
+        "confirming_factors_count": 0
+      },
+      "created_at": "2026-12-27T18:32:36.983454Z"
+    },
+    {
+      "decision_id": "dec-26f4b4c507134b",
+      "run_id": "run-20261227T183118Z-3f45af",
+      "symbol": "AVAXUSDT",
+      "agent_name": "StrategyResearchAgent",
+      "decision": "CANDIDATES_1",
+      "confidence": 0.68,
+      "disagreement_flag": false,
+      "disagreement_details": null,
+      "reasoning": "Evaluated 5 strategies on AVAXUSDT; produced 1 candidate signals: ema_trend_following:CLOSE_LONG",
+      "evidence": {
+        "signals": [
+          {
+            "strategy": "ema_trend_following",
+            "action": "CLOSE_LONG",
+            "confidence": 0.68
+          }
+        ]
+      },
+      "created_at": "2026-12-27T18:32:36.946155Z"
+    },
+    {
+      "decision_id": "dec-e3d5c86bde4c4e",
+      "run_id": "run-20261227T183118Z-3f45af",
+      "symbol": "AVAXUSDT",
+      "agent_name": "TechnicalAnalysisAgent",
+      "decision": "TECH_HOLD",
+      "confidence": 0.439,
+      "disagreement_flag": false,
+      "disagreement_details": null,
+      "reasoning": "MTF Technical (AVAXUSDT): bias=HOLD, alignment=MIXED, score=-0.11 across [15m=+0.90(BULLISH_HH_HL), 1h=+0.40(BULLISH_HH_HL), 4h=-0.60(BULLISH_HH_HL), 1d=-0.55(CONSOLIDATION)]. Anchor 4h close=$5.7520, RSI=42.4, support=5.57, resistance=5.814. Factors (0): none.",
+      "evidence": {
+        "alignment": "MIXED",
+        "weighted_bias_score": -0.112,
+        "entry_price": 5.752,
+        "stop_loss": null,
+        "target_price": null,
+        "risk_reward": null,
+        "confirming_factors_count": 0
+      },
+      "created_at": "2026-12-27T18:32:36.896759Z"
+    },
+    {
+      "decision_id": "dec-b73e527abb7840",
+      "run_id": "run-20261227T183118Z-3f45af",
+      "symbol": "LINKUSDT",
+      "agent_name": "StrategyResearchAgent",
+      "decision": "CANDIDATES_1",
+      "confidence": 0.72,
+      "disagreement_flag": false,
+      "disagreement_details": null,
+      "reasoning": "Evaluated 5 strategies on LINKUSDT; produced 1 candidate signals: btc_regime_altcoin:CLOSE_SHORT",
+      "evidence": {
+        "signals": [
+          {
+            "strategy": "btc_regime_altcoin",
+            "action": "CLOSE_SHORT",
+            "confidence": 0.72
+          }
+        ]
+      },
+      "created_at": "2026-12-27T18:32:36.854362Z"
+    },
+    {
+      "decision_id": "dec-ba983e09f9d74c",
+      "run_id": "run-20261227T183118Z-3f45af",
+      "symbol": "LINKUSDT",
+      "agent_name": "TechnicalAnalysisAgent",
+      "decision": "TECH_HOLD",
+      "confidence": 0.487,
+      "disagreement_flag": false,
+      "disagreement_details": null,
+      "reasoning": "MTF Technical (LINKUSDT): bias=HOLD, alignment=MIXED, score=+0.25 across [15m=-0.30(BULLISH_HH_HL), 1h=+0.75(CONSOLIDATION), 4h=+0.55(CONSOLIDATION), 1d=-0.35(CONSOLIDATION)]. Anchor 4h close=$7.8900, RSI=54.4, support=7.473, resistance=8.078. Factors (0): none.",
+      "evidence": {
+        "alignment": "MIXED",
+        "weighted_bias_score": 0.247,
+        "entry_price": 7.89,
+        "stop_loss": null,
+        "target_price": null,
+        "risk_reward": null,
+        "confirming_factors_count": 0
+      },
+      "created_at": "2026-12-27T18:32:36.791734Z"
+    },
+    {
+      "decision_id": "dec-a1f1f6f38f454f",
+      "run_id": "run-20261227T183118Z-3f45af",
+      "symbol": "BNBUSDT",
+      "agent_name": "StrategyResearchAgent",
+      "decision": "CANDIDATES_1",
+      "confidence": 0.72,
+      "disagreement_flag": false,
+      "disagreement_details": null,
+      "reasoning": "Evaluated 5 strategies on BNBUSDT; produced 1 candidate signals: btc_regime_altcoin:CLOSE_SHORT",
+      "evidence": {
+        "signals": [
+          {
+            "strategy": "btc_regime_altcoin",
+            "action": "CLOSE_SHORT",
+            "confidence": 0.72
+          }
+        ]
+      },
+      "created_at": "2026-12-27T18:32:36.754915Z"
+    },
+    {
+      "decision_id": "dec-f16d69c412d244",
+      "run_id": "run-20261227T183118Z-3f45af",
+      "symbol": "BNBUSDT",
+      "agent_name": "TechnicalAnalysisAgent",
+      "decision": "TECH_LONG",
+      "confidence": 0.624,
+      "disagreement_flag": false,
+      "disagreement_details": null,
+      "reasoning": "MTF Technical (BNBUSDT): bias=LONG, alignment=ALIGNED_BULLISH, score=+0.30 across [15m=+0.90(BULLISH_HH_HL), 1h=+0.10(CONSOLIDATION), 4h=+0.50(BULLISH_HH_HL), 1d=-0.15(CONSOLIDATION)]. Anchor 4h close=$466.7900, RSI=58.0, support=458.13, resistance=471.68. Factors (12): 15m:ABOVE_VWAP, 15m:EMA_20_ABOVE_50, 15m:MACD_BULLISH, 15m:RSI_BULLISH_ZONE, 15m:STRUCTURE_HH_HL, 1d:ABOVE_VWAP.",
+      "evidence": {
+        "alignment": "ALIGNED_BULLISH",
+        "weighted_bias_score": 0.297,
+        "entry_price": 466.79,
+        "stop_loss": 455.83935,
+        "target_price": 491.04577,
+        "risk_reward": 2.22,
+        "confirming_factors_count": 12
+      },
+      "created_at": "2026-12-27T18:32:36.703399Z"
+    },
+    {
+      "decision_id": "dec-5f53a7568a3742",
+      "run_id": "run-20261227T183118Z-3f45af",
+      "symbol": "XRPUSDT",
+      "agent_name": "StrategyResearchAgent",
+      "decision": "CANDIDATES_2",
+      "confidence": 0.72,
+      "disagreement_flag": false,
+      "disagreement_details": null,
+      "reasoning": "Evaluated 5 strategies on XRPUSDT; produced 2 candidate signals: momentum_trading:CLOSE_SHORT, btc_regime_altcoin:CLOSE_SHORT",
+      "evidence": {
+        "signals": [
+          {
+            "strategy": "momentum_trading",
+            "action": "CLOSE_SHORT",
+            "confidence": 0.69
+          },
+          {
+            "strategy": "btc_regime_altcoin",
+            "action": "CLOSE_SHORT",
+            "confidence": 0.72
+          }
+        ]
+      },
+      "created_at": "2026-12-27T18:32:36.653791Z"
+    },
+    {
+      "decision_id": "dec-2206213e1c6e47",
+      "run_id": "run-20261227T183118Z-3f45af",
+      "symbol": "XRPUSDT",
+      "agent_name": "TechnicalAnalysisAgent",
+      "decision": "TECH_HOLD",
+      "confidence": 0.501,
+      "disagreement_flag": false,
+      "disagreement_details": null,
+      "reasoning": "MTF Technical (XRPUSDT): bias=HOLD, alignment=MIXED, score=+0.29 across [15m=-0.75(CONSOLIDATION), 1h=+0.75(CONSOLIDATION), 4h=+0.50(BULLISH_HH_HL), 1d=+0.15(CONSOLIDATION)]. Anchor 4h close=$0.8084, RSI=56.2, support=0.7977, resistance=0.8096. Factors (0): none.",
+      "evidence": {
+        "alignment": "MIXED",
+        "weighted_bias_score": 0.287,
+        "entry_price": 0.8084,
+        "stop_loss": null,
+        "target_price": null,
+        "risk_reward": null,
+        "confirming_factors_count": 0
+      },
+      "created_at": "2026-12-27T18:32:36.485017Z"
+    },
+    {
+      "decision_id": "dec-9f1ec49d5bab41",
+      "run_id": "run-20261227T183118Z-3f45af",
+      "symbol": "SOLUSDT",
+      "agent_name": "StrategyResearchAgent",
+      "decision": "CANDIDATES_1",
+      "confidence": 0.72,
+      "disagreement_flag": false,
+      "disagreement_details": null,
+      "reasoning": "Evaluated 5 strategies on SOLUSDT; produced 1 candidate signals: btc_regime_altcoin:CLOSE_SHORT",
+      "evidence": {
+        "signals": [
+          {
+            "strategy": "btc_regime_altcoin",
+            "action": "CLOSE_SHORT",
+            "confidence": 0.72
+          }
+        ]
+      },
+      "created_at": "2026-12-27T18:32:36.448520Z"
+    },
+    {
+      "decision_id": "dec-3eb5d09da97d4b",
+      "run_id": "run-20261227T183118Z-3f45af",
+      "symbol": "SOLUSDT",
+      "agent_name": "TechnicalAnalysisAgent",
+      "decision": "TECH_LONG",
+      "confidence": 0.536,
+      "disagreement_flag": false,
+      "disagreement_details": null,
+      "reasoning": "MTF Technical (SOLUSDT): bias=LONG, alignment=MIXED, score=+0.39 across [15m=+0.55(CONSOLIDATION), 1h=+0.60(BULLISH_HH_HL), 4h=+0.70(BULLISH_HH_HL), 1d=-0.35(CONSOLIDATION)]. Anchor 4h close=$60.5400, RSI=53.8, support=56.43, resistance=60.66. Factors (12): 15m:ABOVE_VWAP, 15m:EMA_20_ABOVE_50, 15m:RSI_BULLISH_ZONE, 1d:MACD_BULLISH, 1h:ABOVE_VWAP, 1h:MACD_BULLISH.",
+      "evidence": {
+        "alignment": "MIXED",
+        "weighted_bias_score": 0.39,
+        "entry_price": 60.54,
+        "stop_loss": 58.317238,
+        "target_price": 64.738551,
+        "risk_reward": 1.89,
+        "confirming_factors_count": 12
+      },
+      "created_at": "2026-12-27T18:32:36.321169Z"
+    },
+    {
+      "decision_id": "dec-22f20f04011b4c",
+      "run_id": "run-20261227T183118Z-3f45af",
+      "symbol": "ETHUSDT",
+      "agent_name": "StrategyResearchAgent",
+      "decision": "CANDIDATES_4",
+      "confidence": 0.72,
+      "disagreement_flag": false,
+      "disagreement_details": null,
+      "reasoning": "Evaluated 5 strategies on ETHUSDT; produced 4 candidate signals: ema_trend_following:CLOSE_SHORT, rsi_mean_reversion:CLOSE_LONG, momentum_trading:CLOSE_SHORT, btc_regime_altcoin:CLOSE_SHORT",
+      "evidence": {
+        "signals": [
+          {
+            "strategy": "ema_trend_following",
+            "action": "CLOSE_SHORT",
+            "confidence": 0.68
+          },
+          {
+            "strategy": "rsi_mean_reversion",
+            "action": "CLOSE_LONG",
+            "confidence": 0.66
+          },
+          {
+            "strategy": "momentum_trading",
+            "action": "CLOSE_SHORT",
+            "confidence": 0.69
+          },
+          {
+            "strategy": "btc_regime_altcoin",
+            "action": "CLOSE_SHORT",
+            "confidence": 0.72
+          }
+        ]
+      },
+      "created_at": "2026-12-27T18:32:36.212110Z"
+    },
+    {
+      "decision_id": "dec-8c7f26e6664e49",
+      "run_id": "run-20261227T183118Z-3f45af",
+      "symbol": "ETHUSDT",
+      "agent_name": "TechnicalAnalysisAgent",
+      "decision": "TECH_LONG",
+      "confidence": 0.73,
+      "disagreement_flag": false,
+      "disagreement_details": null,
+      "reasoning": "MTF Technical (ETHUSDT): bias=LONG, alignment=ALIGNED_BULLISH, score=+0.60 across [15m=+0.70(BULLISH_HH_HL), 1h=+0.90(CONSOLIDATION), 4h=+0.70(BULLISH_HH_HL), 1d=+0.10(CONSOLIDATION)]. Anchor 4h close=$1588.3900, RSI=58.9, support=1445.33, resistance=1589.49. Factors (14): 15m:ABOVE_VWAP, 15m:EMA_20_ABOVE_50, 15m:RSI_BULLISH_ZONE, 15m:STRUCTURE_HH_HL, 1d:ABOVE_VWAP, 1h:ABOVE_VWAP.",
+      "evidence": {
+        "alignment": "ALIGNED_BULLISH",
+        "weighted_bias_score": 0.6,
+        "entry_price": 1588.39,
+        "stop_loss": 1515.877859,
+        "target_price": 1725.357378,
+        "risk_reward": 1.89,
+        "confirming_factors_count": 14
+      },
+      "created_at": "2026-12-27T18:32:36.155930Z"
+    },
+    {
+      "decision_id": "dec-d4e743e5128740",
+      "run_id": "run-20261227T183118Z-3f45af",
+      "symbol": "BTCUSDT",
+      "agent_name": "StrategyResearchAgent",
+      "decision": "CANDIDATES_3",
+      "confidence": 0.69,
+      "disagreement_flag": false,
+      "disagreement_details": null,
+      "reasoning": "Evaluated 5 strategies on BTCUSDT; produced 3 candidate signals: ema_trend_following:CLOSE_SHORT, rsi_mean_reversion:CLOSE_LONG, momentum_trading:CLOSE_SHORT",
+      "evidence": {
+        "signals": [
+          {
+            "strategy": "ema_trend_following",
+            "action": "CLOSE_SHORT",
+            "confidence": 0.68
+          },
+          {
+            "strategy": "rsi_mean_reversion",
+            "action": "CLOSE_LONG",
+            "confidence": 0.66
+          },
+          {
+            "strategy": "momentum_trading",
+            "action": "CLOSE_SHORT",
+            "confidence": 0.69
+          }
+        ]
+      },
+      "created_at": "2026-12-27T18:32:36.117944Z"
+    },
+    {
+      "decision_id": "dec-90f84621e4cb49",
+      "run_id": "run-20261227T183118Z-3f45af",
+      "symbol": "BTCUSDT",
+      "agent_name": "TechnicalAnalysisAgent",
+      "decision": "TECH_LONG",
+      "confidence": 0.724,
+      "disagreement_flag": false,
+      "disagreement_details": null,
+      "reasoning": "MTF Technical (BTCUSDT): bias=LONG, alignment=ALIGNED_BULLISH, score=+0.58 across [15m=+0.50(BULLISH_HH_HL), 1h=+0.90(BULLISH_HH_HL), 4h=+0.70(BULLISH_HH_HL), 1d=+0.15(CONSOLIDATION)]. Anchor 4h close=$49260.9000, RSI=60.4, support=46081.0, resistance=49583.5. Factors (15): 15m:ABOVE_VWAP, 15m:EMA_20_ABOVE_50, 15m:RSI_BULLISH_ZONE, 15m:STRUCTURE_HH_HL, 1d:ABOVE_VWAP, 1d:MACD_BULLISH.",
+      "evidence": {
+        "alignment": "ALIGNED_BULLISH",
+        "weighted_bias_score": 0.583,
+        "entry_price": 49260.9,
+        "stop_loss": 47273.649829,
+        "target_price": 53014.594768,
+        "risk_reward": 1.89,
+        "confirming_factors_count": 15
+      },
+      "created_at": "2026-12-27T18:32:36.075174Z"
+    },
+    {
+      "decision_id": "dec-e667ba0d916a44",
+      "run_id": "run-20261227T183118Z-3f45af",
+      "symbol": "MARKET",
+      "agent_name": "NewsSentimentAgent",
+      "decision": "SENTIMENT_NEGATIVE",
+      "confidence": 0.85,
+      "disagreement_flag": false,
+      "disagreement_details": null,
+      "reasoning": "Analyzed 45 verified news items; macro sentiment is NEGATIVE (-0.18), Fear & Greed: 16/100 (Extreme Fear). Coins with severe negative catalyst/manipulation LONG veto: MARKET, ETH.",
+      "evidence": {
+        "total_articles": 45,
+        "vetoed_coins": [
+          "MARKET",
+          "ETH"
+        ]
+      },
+      "created_at": "2026-12-27T18:32:35.964222Z"
+    },
+    {
+      "decision_id": "dec-1b50f3f71b5a4a",
+      "run_id": "run-20261227T183118Z-3f45af",
+      "symbol": "ADAUSDT",
+      "agent_name": "FundamentalAnalysisAgent",
+      "decision": "FUNDAMENTALLY_STRONG",
+      "confidence": 0.75,
+      "disagreement_flag": false,
+      "disagreement_details": null,
+      "reasoning": "ADA (Layer-1 Smart Contracts) classified as FUNDAMENTALLY_STRONG (score 73.3/100). MCap=$4.77B, FDV=$5.71B, MCap/FDV=0.836, DevScore=89.5. Unlocks: DATA_UNAVAILABLE (public free-tier APIs do not provide verified cliff vesting tables).",
+      "evidence": {
+        "coin": "ADA",
+        "symbol": "ADAUSDT",
+        "sector": "Layer-1 Smart Contracts",
+        "market_cap_usd": 4773559582.0,
+        "fdv_usd": 5709781217.0,
+        "mcap_fdv_ratio": 0.836,
+        "tvl_usd": null,
+        "dev_activity_score": 89.5,
+        "token_unlock_status": "DATA_UNAVAILABLE (public free-tier APIs do not provide verified cliff vesting tables)",
+        "category": "FUNDAMENTALLY_STRONG",
+        "fundamental_score": 73.3,
+        "catalysts": [
+          "Healthy circulating supply share (MCap/FDV ratio 0.84).",
+          "Active protocol engineering (181 commits in 4 weeks)."
+        ],
+        "red_flags": [],
+        "severe_red_flag": false
+      },
+      "created_at": "2026-12-27T18:32:35.298054Z"
+    },
+    {
+      "decision_id": "dec-b279b86b581842",
+      "run_id": "run-20261227T183118Z-3f45af",
+      "symbol": "AAVEUSDT",
+      "agent_name": "FundamentalAnalysisAgent",
+      "decision": "WEAK_FUNDAMENTALS",
+      "confidence": 0.9,
+      "disagreement_flag": false,
+      "disagreement_details": null,
+      "reasoning": "AAVE (DeFi Lending) classified as WEAK_FUNDAMENTALS (score 39.0/100). MCap=$1.49B, FDV=$1.54B, MCap/FDV=0.9654, DevScore=18.0. Unlocks: DATA_UNAVAILABLE (public free-tier APIs do not provide verified cliff vesting tables).",
+      "evidence": {
+        "coin": "AAVE",
+        "symbol": "AAVEUSDT",
+        "sector": "DeFi Lending",
+        "market_cap_usd": 1485228168.0,
+        "fdv_usd": 1538391802.0,
+        "mcap_fdv_ratio": 0.9654,
+        "tvl_usd": 14445945325.0,
+        "dev_activity_score": 18.0,
+        "token_unlock_status": "DATA_UNAVAILABLE (public free-tier APIs do not provide verified cliff vesting tables)",
+        "category": "WEAK_FUNDAMENTALS",
+        "fundamental_score": 39.0,
+        "catalysts": [
+          "Low future dilution overhang (MCap/FDV ratio 0.97).",
+          "Strong on-chain capital efficiency: TVL ($14.45B) >= Market Cap (TVL/MCap=9.73)."
+        ],
+        "red_flags": [
+          "Stale core repository: no commits pushed in 845 days."
+        ],
+        "severe_red_flag": true
+      },
+      "created_at": "2026-12-27T18:32:32.853631Z"
+    },
+    {
+      "decision_id": "dec-4ab016c061be45",
+      "run_id": "run-20261227T183118Z-3f45af",
+      "symbol": "SUIUSDT",
+      "agent_name": "FundamentalAnalysisAgent",
+      "decision": "INSUFFICIENT_DATA",
+      "confidence": 0.6,
+      "disagreement_flag": false,
+      "disagreement_details": null,
+      "reasoning": "SUI (Layer-1 Move Smart Contracts) classified as INSUFFICIENT_DATA (score 66.5/100). MCap=DATA_UNAVAILABLE, FDV=DATA_UNAVAILABLE, MCap/FDV=N/A, DevScore=100.0. Unlocks: DATA_UNAVAILABLE (public free-tier APIs do not provide verified cliff vesting tables).",
+      "evidence": {
+        "coin": "SUI",
+        "symbol": "SUIUSDT",
+        "sector": "Layer-1 Move Smart Contracts",
+        "market_cap_usd": null,
+        "fdv_usd": null,
+        "mcap_fdv_ratio": null,
+        "tvl_usd": null,
+        "dev_activity_score": 100.0,
+        "token_unlock_status": "DATA_UNAVAILABLE (public free-tier APIs do not provide verified cliff vesting tables)",
+        "category": "INSUFFICIENT_DATA",
+        "fundamental_score": 66.5,
+        "catalysts": [
+          "Active protocol engineering (131 commits in 4 weeks)."
+        ],
+        "red_flags": [
+          "FDV or supply schedule incomplete (DATA_UNAVAILABLE for unlock cliffs)."
+        ],
+        "severe_red_flag": false
+      },
+      "created_at": "2026-12-27T18:32:22.921419Z"
+    },
+    {
+      "decision_id": "dec-e019fb3e540242",
+      "run_id": "run-20261227T183118Z-3f45af",
+      "symbol": "AVAXUSDT",
+      "agent_name": "FundamentalAnalysisAgent",
+      "decision": "INSUFFICIENT_DATA",
+      "confidence": 0.6,
+      "disagreement_flag": false,
+      "disagreement_details": null,
+      "reasoning": "AVAX (Layer-1 Smart Contracts) classified as INSUFFICIENT_DATA (score 59.0/100). MCap=DATA_UNAVAILABLE, FDV=DATA_UNAVAILABLE, MCap/FDV=N/A, DevScore=75.0. Unlocks: DATA_UNAVAILABLE (public free-tier APIs do not provide verified cliff vesting tables).",
+      "evidence": {
+        "coin": "AVAX",
+        "symbol": "AVAXUSDT",
+        "sector": "Layer-1 Smart Contracts",
+        "market_cap_usd": null,
+        "fdv_usd": null,
+        "mcap_fdv_ratio": null,
+        "tvl_usd": null,
+        "dev_activity_score": 75.0,
+        "token_unlock_status": "DATA_UNAVAILABLE (public free-tier APIs do not provide verified cliff vesting tables)",
+        "category": "INSUFFICIENT_DATA",
+        "fundamental_score": 59.0,
+        "catalysts": [
+          "Active protocol engineering (51 commits in 4 weeks)."
+        ],
+        "red_flags": [
+          "FDV or supply schedule incomplete (DATA_UNAVAILABLE for unlock cliffs)."
+        ],
+        "severe_red_flag": false
+      },
+      "created_at": "2026-12-27T18:32:05.306759Z"
+    },
+    {
+      "decision_id": "dec-8a824e82fe6345",
+      "run_id": "run-20261227T183118Z-3f45af",
+      "symbol": "LINKUSDT",
+      "agent_name": "FundamentalAnalysisAgent",
+      "decision": "INSUFFICIENT_DATA",
+      "confidence": 0.75,
+      "disagreement_flag": false,
+      "disagreement_details": null,
+      "reasoning": "LINK (Oracle / Infrastructure) classified as INSUFFICIENT_DATA (score 70.4/100). MCap=DATA_UNAVAILABLE, FDV=DATA_UNAVAILABLE, MCap/FDV=N/A, DevScore=100.0. Unlocks: DATA_UNAVAILABLE (public free-tier APIs do not provide verified cliff vesting tables).",
+      "evidence": {
+        "coin": "LINK",
+        "symbol": "LINKUSDT",
+        "sector": "Oracle / Infrastructure",
+        "market_cap_usd": null,
+        "fdv_usd": null,
+        "mcap_fdv_ratio": null,
+        "tvl_usd": 1725011787.0,
+        "dev_activity_score": 100.0,
+        "token_unlock_status": "DATA_UNAVAILABLE (public free-tier APIs do not provide verified cliff vesting tables)",
+        "category": "INSUFFICIENT_DATA",
+        "fundamental_score": 70.4,
+        "catalysts": [
+          "Active protocol engineering (94 commits in 4 weeks)."
+        ],
+        "red_flags": [
+          "FDV or supply schedule incomplete (DATA_UNAVAILABLE for unlock cliffs)."
+        ],
+        "severe_red_flag": false
+      },
+      "created_at": "2026-12-27T18:31:47.784046Z"
+    },
+    {
+      "decision_id": "dec-baa75c8af9024a",
+      "run_id": "run-20261227T183118Z-3f45af",
+      "symbol": "BNBUSDT",
+      "agent_name": "FundamentalAnalysisAgent",
+      "decision": "FUNDAMENTALLY_STRONG",
+      "confidence": 0.75,
+      "disagreement_flag": false,
+      "disagreement_details": null,
+      "reasoning": "BNB (Exchange / Layer-1 Ecosystem) classified as FUNDAMENTALLY_STRONG (score 69.5/100). MCap=$62.01B, FDV=$62.01B, MCap/FDV=1.0, DevScore=56.8. Unlocks: DATA_UNAVAILABLE (public free-tier APIs do not provide verified cliff vesting tables).",
+      "evidence": {
+        "coin": "BNB",
+        "symbol": "BNBUSDT",
+        "sector": "Exchange / Layer-1 Ecosystem",
+        "market_cap_usd": 62011292729.0,
+        "fdv_usd": 62011292729.0,
+        "mcap_fdv_ratio": 1.0,
+        "tvl_usd": null,
+        "dev_activity_score": 56.8,
+        "token_unlock_status": "DATA_UNAVAILABLE (public free-tier APIs do not provide verified cliff vesting tables)",
+        "category": "FUNDAMENTALLY_STRONG",
+        "fundamental_score": 69.5,
+        "catalysts": [
+          "Low future dilution overhang (MCap/FDV ratio 1.00)."
+        ],
+        "red_flags": [],
+        "severe_red_flag": false
+      },
+      "created_at": "2026-12-27T18:31:30.091224Z"
+    },
+    {
+      "decision_id": "dec-6a40a7249d0d4c",
+      "run_id": "run-20261227T183118Z-3f45af",
+      "symbol": "XRPUSDT",
+      "agent_name": "FundamentalAnalysisAgent",
+      "decision": "FAIRLY_VALUED",
+      "confidence": 0.75,
+      "disagreement_flag": false,
+      "disagreement_details": null,
+      "reasoning": "XRP (Payments / Settlement) classified as FAIRLY_VALUED (score 53.3/100). MCap=$51.40B, FDV=$80.63B, MCap/FDV=0.6376, DevScore=N/A. Unlocks: DATA_UNAVAILABLE (public free-tier APIs do not provide verified cliff vesting tables).",
+      "evidence": {
+        "coin": "XRP",
+        "symbol": "XRPUSDT",
+        "sector": "Payments / Settlement",
+        "market_cap_usd": 51403596504.0,
+        "fdv_usd": 80625707711.0,
+        "mcap_fdv_ratio": 0.6376,
+        "tvl_usd": null,
+        "dev_activity_score": null,
+        "token_unlock_status": "DATA_UNAVAILABLE (public free-tier APIs do not provide verified cliff vesting tables)",
+        "category": "FAIRLY_VALUED",
+        "fundamental_score": 53.3,
+        "catalysts": [],
+        "red_flags": [
+          "Moderate unlock/emission overhang (MCap/FDV ratio 0.64)."
+        ],
+        "severe_red_flag": false
+      },
+      "created_at": "2026-12-27T18:31:27.365449Z"
+    },
+    {
+      "decision_id": "dec-342a60525cc84b",
+      "run_id": "run-20261227T183118Z-3f45af",
+      "symbol": "SOLUSDT",
+      "agent_name": "FundamentalAnalysisAgent",
+      "decision": "UNDERVALUED_CANDIDATE",
+      "confidence": 0.75,
+      "disagreement_flag": false,
+      "disagreement_details": null,
+      "reasoning": "SOL (Layer-1 Smart Contracts) classified as UNDERVALUED_CANDIDATE (score 78.3/100). MCap=$36.43B, FDV=$39.07B, MCap/FDV=0.9324, DevScore=86.1. Unlocks: DATA_UNAVAILABLE (public free-tier APIs do not provide verified cliff vesting tables).",
+      "evidence": {
+        "coin": "SOL",
+        "symbol": "SOLUSDT",
+        "sector": "Layer-1 Smart Contracts",
+        "market_cap_usd": 36430464536.0,
+        "fdv_usd": 39073269876.0,
+        "mcap_fdv_ratio": 0.9324,
+        "tvl_usd": null,
+        "dev_activity_score": 86.1,
+        "token_unlock_status": "DATA_UNAVAILABLE (public free-tier APIs do not provide verified cliff vesting tables)",
+        "category": "UNDERVALUED_CANDIDATE",
+        "fundamental_score": 78.3,
+        "catalysts": [
+          "Low future dilution overhang (MCap/FDV ratio 0.93).",
+          "Active protocol engineering (300 commits in 4 weeks)."
+        ],
+        "red_flags": [],
+        "severe_red_flag": false
+      },
+      "created_at": "2026-12-27T18:31:24.942199Z"
+    },
+    {
+      "decision_id": "dec-47bf986bcdca45",
+      "run_id": "run-20261227T183118Z-3f45af",
+      "symbol": "ETHUSDT",
+      "agent_name": "FundamentalAnalysisAgent",
+      "decision": "UNDERVALUED_CANDIDATE",
+      "confidence": 0.75,
+      "disagreement_flag": false,
+      "disagreement_details": null,
+      "reasoning": "ETH (Layer-1 Smart Contracts) classified as UNDERVALUED_CANDIDATE (score 82.5/100). MCap=$196.49B, FDV=$196.49B, MCap/FDV=1.0, DevScore=100.0. Unlocks: DATA_UNAVAILABLE (public free-tier APIs do not provide verified cliff vesting tables).",
+      "evidence": {
+        "coin": "ETH",
+        "symbol": "ETHUSDT",
+        "sector": "Layer-1 Smart Contracts",
+        "market_cap_usd": 196485903027.0,
+        "fdv_usd": 196485903027.0,
+        "mcap_fdv_ratio": 1.0,
+        "tvl_usd": null,
+        "dev_activity_score": 100.0,
+        "token_unlock_status": "DATA_UNAVAILABLE (public free-tier APIs do not provide verified cliff vesting tables)",
+        "category": "UNDERVALUED_CANDIDATE",
+        "fundamental_score": 82.5,
+        "catalysts": [
+          "Low future dilution overhang (MCap/FDV ratio 1.00).",
+          "Active protocol engineering (91 commits in 4 weeks)."
+        ],
+        "red_flags": [],
+        "severe_red_flag": false
+      },
+      "created_at": "2026-12-27T18:31:22.328284Z"
+    },
+    {
+      "decision_id": "dec-e9f2c02d407647",
+      "run_id": "run-20261227T183118Z-3f45af",
+      "symbol": "BTCUSDT",
+      "agent_name": "FundamentalAnalysisAgent",
+      "decision": "UNDERVALUED_CANDIDATE",
+      "confidence": 0.75,
+      "disagreement_flag": false,
+      "disagreement_details": null,
+      "reasoning": "BTC (Layer-1 / Store of Value) classified as UNDERVALUED_CANDIDATE (score 82.5/100). MCap=$1009.70B, FDV=$1009.70B, MCap/FDV=1.0, DevScore=100.0. Unlocks: DATA_UNAVAILABLE (public free-tier APIs do not provide verified cliff vesting tables).",
+      "evidence": {
+        "coin": "BTC",
+        "symbol": "BTCUSDT",
+        "sector": "Layer-1 / Store of Value",
+        "market_cap_usd": 1009696620093.0,
+        "fdv_usd": 1009696620093.0,
+        "mcap_fdv_ratio": 1.0,
+        "tvl_usd": null,
+        "dev_activity_score": 100.0,
+        "token_unlock_status": "DATA_UNAVAILABLE (public free-tier APIs do not provide verified cliff vesting tables)",
+        "category": "UNDERVALUED_CANDIDATE",
+        "fundamental_score": 82.5,
+        "catalysts": [
+          "Low future dilution overhang (MCap/FDV ratio 1.00).",
+          "Active protocol engineering (206 commits in 4 weeks)."
+        ],
+        "red_flags": [],
+        "severe_red_flag": false
+      },
+      "created_at": "2026-12-27T18:31:19.691469Z"
+    },
+    {
+      "decision_id": "dec-c900225df6ec4f",
+      "run_id": "run-20261227T183118Z-3f45af",
+      "symbol": "MARKET",
+      "agent_name": "MarketResearchAgent",
+      "decision": "REGIME_BULLISH",
+      "confidence": 0.88,
+      "disagreement_flag": false,
+      "disagreement_details": null,
+      "reasoning": "Market regime is BULLISH (confidence 88%). BTCUSDT at $50,127.60 (BULLISH), ETHUSDT at $1,604.65 (BULLISH), 24h breadth 50.0% positive across 10 liquid >$45M USDT perpetuals. Top coins to monitor: BTCUSDT, ETHUSDT, SOLUSDT, XRPUSDT, BNBUSDT.",
+      "evidence": {
+        "market_regime": "BULLISH",
+        "btc_regime": "BULLISH",
+        "eth_regime": "BULLISH",
+        "breadth_positive_pct": 50.0,
+        "avg_funding_rate_8h": 4.9e-05,
+        "monitored_pairs_count": 10,
+        "important_market_levels": {
+          "BTCUSDT": {
+            "last_price": 49260.9,
+            "ema_20": 48104.3171,
+            "ema_50": 47413.7758,
+            "ema_200": null,
+            "nearest_support": 46081.0,
+            "nearest_resistance": 49583.5
+          },
+          "ETHUSDT": {
+            "last_price": 1588.39,
+            "ema_20": 1545.7411,
+            "ema_50": 1514.2357,
+            "ema_200": null,
+            "nearest_support": 1445.33,
+            "nearest_resistance": 1589.49
+          }
+        },
+        "sector_rotation": {
+          "Layer-1 / Store of Value": {
+            "avg_change_24h_pct": 0.0,
+            "total_volume_24h_usdt": 0.0,
+            "leader": "BTCUSDT",
+            "coins_count": 1
+          },
+          "Layer-1 Smart Contracts": {
+            "avg_change_24h_pct": 0.0,
+            "total_volume_24h_usdt": 0.0,
+            "leader": "ETHUSDT",
+            "coins_count": 4
+          },
+          "Payments / Settlement": {
+            "avg_change_24h_pct": 0.0,
+            "total_volume_24h_usdt": 0.0,
+            "leader": "XRPUSDT",
+            "coins_count": 1
+          },
+          "Exchange / Layer-1 Ecosystem": {
+            "avg_change_24h_pct": 0.0,
+            "total_volume_24h_usdt": 0.0,
+            "leader": "BNBUSDT",
+            "coins_count": 1
+          },
+          "Oracle / Infrastructure": {
+            "avg_change_24h_pct": 0.0,
+            "total_volume_24h_usdt": 0.0,
+            "leader": "LINKUSDT",
+            "coins_count": 1
+          },
+          "Layer-1 Move Smart Contracts": {
+            "avg_change_24h_pct": 0.0,
+            "total_volume_24h_usdt": 0.0,
+            "leader": "SUIUSDT",
+            "coins_count": 1
+          },
+          "DeFi Lending": {
+            "avg_change_24h_pct": 0.0,
+            "total_volume_24h_usdt": 0.0,
+            "leader": "AAVEUSDT",
+            "coins_count": 1
+          }
+        },
+        "unusual_movers": [],
+        "top_coins": [
+          "BTCUSDT",
+          "ETHUSDT",
+          "SOLUSDT",
+          "XRPUSDT",
+          "BNBUSDT",
+          "LINKUSDT",
+          "AVAXUSDT",
+          "SUIUSDT",
+          "AAVEUSDT",
+          "ADAUSDT"
+        ]
+      },
+      "created_at": "2026-12-27T18:31:18.965862Z"
+    }
+  ],
+  "daily_reports": [
+    {
+      "report_date": "2026-12-27",
+      "market_regime": "BULLISH",
+      "top_coins": [
+        "BTCUSDT",
+        "ETHUSDT",
+        "SOLUSDT",
+        "XRPUSDT",
+        "BNBUSDT",
+        "LINKUSDT",
+        "AVAXUSDT",
+        "SUIUSDT",
+        "AAVEUSDT",
+        "ADAUSDT"
+      ],
+      "summary_md_path": "reports/daily/2026-12-27.md",
+      "metrics": {
+        "equity_usdt": 100.0,
+        "open_positions": 0,
+        "executable_signals": 0,
+        "disagreements": 0
+      },
+      "created_at": "2026-12-27T18:32:37.224798Z"
+    }
+  ],
+  "weekly_reports": []
+}

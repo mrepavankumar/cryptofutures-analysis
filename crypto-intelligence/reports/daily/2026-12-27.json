@@ -1,66 +1,144 @@
 {
   "report_date": "2026-12-27",
-  "run_id": "run-20261227T180347Z-e67976",
-  "completed_at_utc": "2026-12-27T18:03:58.012578+00:00",
+  "run_id": "run-20261227T183118Z-3f45af",
+  "completed_at_utc": "2026-12-27T18:32:37.219488+00:00",
   "market_regime": "BULLISH",
   "btc_regime": "BULLISH",
   "eth_regime": "BULLISH",
-  "breadth_positive_pct": 100.0,
+  "breadth_positive_pct": 50.0,
   "top_10_coins": [
     {
       "symbol": "BTCUSDT",
       "sector": "Layer-1 / Store of Value",
-      "last_price": 50199.65,
-      "pct_change_24h": 1.56,
-      "quote_volume_24h_usdt": 624187935.03,
-      "funding_rate_8h_bps": null,
-      "investigation_score": 44.64
+      "last_price": 50127.6,
+      "pct_change_24h": 0.0,
+      "quote_volume_24h_usdt": 0.0,
+      "funding_rate_8h_bps": 0.72,
+      "investigation_score": 15.0
     },
     {
       "symbol": "ETHUSDT",
       "sector": "Layer-1 Smart Contracts",
-      "last_price": 1609.18,
-      "pct_change_24h": 1.87,
-      "quote_volume_24h_usdt": 256597568.2,
-      "funding_rate_8h_bps": null,
-      "investigation_score": 30.86
-    },
-    {
-      "symbol": "ZECUSDT",
-      "sector": "Dynamic",
-      "last_price": 825.3,
-      "pct_change_24h": 2.51,
-      "quote_volume_24h_usdt": 55650679.68,
-      "funding_rate_8h_bps": null,
-      "investigation_score": 24.75
+      "last_price": 1604.65,
+      "pct_change_24h": 0.0,
+      "quote_volume_24h_usdt": 0.0,
+      "funding_rate_8h_bps": 0.8,
+      "investigation_score": 15.0
     },
     {
       "symbol": "SOLUSDT",
       "sector": "Layer-1 Smart Contracts",
-      "last_price": 61.01,
-      "pct_change_24h": 1.48,
-      "quote_volume_24h_usdt": 76540457.22,
-      "funding_rate_8h_bps": null,
-      "investigation_score": 22.5
+      "last_price": 60.99,
+      "pct_change_24h": 0.0,
+      "quote_volume_24h_usdt": 0.0,
+      "funding_rate_8h_bps": 0.37,
+      "investigation_score": 15.0
+    },
+    {
+      "symbol": "XRPUSDT",
+      "sector": "Payments / Settlement",
+      "last_price": 0.8059,
+      "pct_change_24h": 0.0,
+      "quote_volume_24h_usdt": 0.0,
+      "funding_rate_8h_bps": 0.07,
+      "investigation_score": 15.0
+    },
+    {
+      "symbol": "BNBUSDT",
+      "sector": "Exchange / Layer-1 Ecosystem",
+      "last_price": 471.32,
+      "pct_change_24h": 0.0,
+      "quote_volume_24h_usdt": 0.0,
+      "funding_rate_8h_bps": 1.0,
+      "investigation_score": 15.0
+    },
+    {
+      "symbol": "LINKUSDT",
+      "sector": "Oracle / Infrastructure",
+      "last_price": 7.914,
+      "pct_change_24h": 0.0,
+      "quote_volume_24h_usdt": 0.0,
+      "funding_rate_8h_bps": 1.0,
+      "investigation_score": 15.0
+    },
+    {
+      "symbol": "AVAXUSDT",
+      "sector": "Layer-1 Smart Contracts",
+      "last_price": 5.812,
+      "pct_change_24h": 0.0,
+      "quote_volume_24h_usdt": 0.0,
+      "funding_rate_8h_bps": 1.0,
+      "investigation_score": 15.0
+    },
+    {
+      "symbol": "SUIUSDT",
+      "sector": "Layer-1 Move Smart Contracts",
+      "last_price": 0.5766,
+      "pct_change_24h": 0.0,
+      "quote_volume_24h_usdt": 0.0,
+      "funding_rate_8h_bps": 0.67,
+      "investigation_score": 15.0
+    },
+    {
+      "symbol": "AAVEUSDT",
+      "sector": "DeFi Lending",
+      "last_price": 96.1,
+      "pct_change_24h": 0.0,
+      "quote_volume_24h_usdt": 0.0,
+      "funding_rate_8h_bps": -0.29,
+      "investigation_score": 15.0
+    },
+    {
+      "symbol": "ADAUSDT",
+      "sector": "Layer-1 Smart Contracts",
+      "last_price": 0.1268,
+      "pct_change_24h": 0.0,
+      "quote_volume_24h_usdt": 0.0,
+      "funding_rate_8h_bps": -0.49,
+      "investigation_score": 15.0
     }
   ],
   "sector_rotation": {
     "Layer-1 / Store of Value": {
-      "avg_change_24h_pct": 1.56,
-      "total_volume_24h_usdt": 624187935.03,
+      "avg_change_24h_pct": 0.0,
+      "total_volume_24h_usdt": 0.0,
       "leader": "BTCUSDT",
       "coins_count": 1
     },
     "Layer-1 Smart Contracts": {
-      "avg_change_24h_pct": 1.67,
-      "total_volume_24h_usdt": 333138025.42,
+      "avg_change_24h_pct": 0.0,
+      "total_volume_24h_usdt": 0.0,
       "leader": "ETHUSDT",
-      "coins_count": 2
+      "coins_count": 4
     },
-    "Dynamic Liquid Perpetuals": {
-      "avg_change_24h_pct": 2.51,
-      "total_volume_24h_usdt": 55650679.68,
-      "leader": "ZECUSDT",
+    "Payments / Settlement": {
+      "avg_change_24h_pct": 0.0,
+      "total_volume_24h_usdt": 0.0,
+      "leader": "XRPUSDT",
+      "coins_count": 1
+    },
+    "Exchange / Layer-1 Ecosystem": {
+      "avg_change_24h_pct": 0.0,
+      "total_volume_24h_usdt": 0.0,
+      "leader": "BNBUSDT",
+      "coins_count": 1
+    },
+    "Oracle / Infrastructure": {
+      "avg_change_24h_pct": 0.0,
+      "total_volume_24h_usdt": 0.0,
+      "leader": "LINKUSDT",
+      "coins_count": 1
+    },
+    "Layer-1 Move Smart Contracts": {
+      "avg_change_24h_pct": 0.0,
+      "total_volume_24h_usdt": 0.0,
+      "leader": "SUIUSDT",
+      "coins_count": 1
+    },
+    "DeFi Lending": {
+      "avg_change_24h_pct": 0.0,
+      "total_volume_24h_usdt": 0.0,
+      "leader": "AAVEUSDT",
       "coins_count": 1
     }
   },
@@ -83,8 +161,8 @@
     }
   },
   "portfolio_snapshot": {
-    "snapshot_id": "snap-8feacdcfaf7548",
-    "timestamp": "2026-12-27T18:03:47.391540Z",
+    "snapshot_id": "snap-7d6a1ef479ac4f",
+    "timestamp": "2026-12-27T18:31:18.495556Z",
     "starting_capital_usdt": 100.0,
     "available_balance_usdt": 100.0,
     "margin_locked_usdt": 0.0,
@@ -97,7 +175,7 @@
     "kill_switch_active": false,
     "kill_switch_reason": null
   },
-  "research_signals_count": 10,
+  "research_signals_count": 18,
   "executable_signals_count": 0,
   "disagreements": []
 }
