@@ -1,7 +1,7 @@
 {
   "report_date": "2026-12-27",
-  "run_id": "run-20261227T183118Z-3f45af",
-  "completed_at_utc": "2026-12-27T18:32:37.219488+00:00",
+  "run_id": "run-20261227T234420Z-7da8b5",
+  "completed_at_utc": "2026-12-27T23:44:23.010987+00:00",
   "market_regime": "BULLISH",
   "btc_regime": "BULLISH",
   "eth_regime": "BULLISH",
@@ -10,43 +10,43 @@
     {
       "symbol": "BTCUSDT",
       "sector": "Layer-1 / Store of Value",
-      "last_price": 50127.6,
+      "last_price": 49155.6,
       "pct_change_24h": 0.0,
       "quote_volume_24h_usdt": 0.0,
-      "funding_rate_8h_bps": 0.72,
+      "funding_rate_8h_bps": -0.05,
       "investigation_score": 15.0
     },
     {
       "symbol": "ETHUSDT",
       "sector": "Layer-1 Smart Contracts",
-      "last_price": 1604.65,
+      "last_price": 1574.04,
       "pct_change_24h": 0.0,
       "quote_volume_24h_usdt": 0.0,
-      "funding_rate_8h_bps": 0.8,
+      "funding_rate_8h_bps": 0.11,
       "investigation_score": 15.0
     },
     {
       "symbol": "SOLUSDT",
       "sector": "Layer-1 Smart Contracts",
-      "last_price": 60.99,
+      "last_price": 59.63,
       "pct_change_24h": 0.0,
       "quote_volume_24h_usdt": 0.0,
-      "funding_rate_8h_bps": 0.37,
+      "funding_rate_8h_bps": 0.31,
       "investigation_score": 15.0
     },
     {
       "symbol": "XRPUSDT",
       "sector": "Payments / Settlement",
-      "last_price": 0.8059,
+      "last_price": 0.7887,
       "pct_change_24h": 0.0,
       "quote_volume_24h_usdt": 0.0,
-      "funding_rate_8h_bps": 0.07,
+      "funding_rate_8h_bps": -0.45,
       "investigation_score": 15.0
     },
     {
       "symbol": "BNBUSDT",
       "sector": "Exchange / Layer-1 Ecosystem",
-      "last_price": 471.32,
+      "last_price": 463.1,
       "pct_change_24h": 0.0,
       "quote_volume_24h_usdt": 0.0,
       "funding_rate_8h_bps": 1.0,
@@ -55,46 +55,46 @@
     {
       "symbol": "LINKUSDT",
       "sector": "Oracle / Infrastructure",
-      "last_price": 7.914,
+      "last_price": 7.677,
       "pct_change_24h": 0.0,
       "quote_volume_24h_usdt": 0.0,
-      "funding_rate_8h_bps": 1.0,
+      "funding_rate_8h_bps": 0.47,
       "investigation_score": 15.0
     },
     {
       "symbol": "AVAXUSDT",
       "sector": "Layer-1 Smart Contracts",
-      "last_price": 5.812,
+      "last_price": 5.687,
+      "pct_change_24h": 0.0,
+      "quote_volume_24h_usdt": 0.0,
+      "funding_rate_8h_bps": 0.29,
+      "investigation_score": 15.0
+    },
+    {
+      "symbol": "SUIUSDT",
+      "sector": "Layer-1 Move Smart Contracts",
+      "last_price": 0.5616,
       "pct_change_24h": 0.0,
       "quote_volume_24h_usdt": 0.0,
       "funding_rate_8h_bps": 1.0,
       "investigation_score": 15.0
     },
     {
-      "symbol": "SUIUSDT",
-      "sector": "Layer-1 Move Smart Contracts",
-      "last_price": 0.5766,
-      "pct_change_24h": 0.0,
-      "quote_volume_24h_usdt": 0.0,
-      "funding_rate_8h_bps": 0.67,
-      "investigation_score": 15.0
-    },
-    {
       "symbol": "AAVEUSDT",
       "sector": "DeFi Lending",
-      "last_price": 96.1,
+      "last_price": 93.88,
       "pct_change_24h": 0.0,
       "quote_volume_24h_usdt": 0.0,
-      "funding_rate_8h_bps": -0.29,
+      "funding_rate_8h_bps": -0.34,
       "investigation_score": 15.0
     },
     {
       "symbol": "ADAUSDT",
       "sector": "Layer-1 Smart Contracts",
-      "last_price": 0.1268,
+      "last_price": 0.1232,
       "pct_change_24h": 0.0,
       "quote_volume_24h_usdt": 0.0,
-      "funding_rate_8h_bps": -0.49,
+      "funding_rate_8h_bps": -2.32,
       "investigation_score": 15.0
     }
   ],
@@ -145,8 +145,8 @@
   "important_market_levels": {
     "BTCUSDT": {
       "last_price": 49260.9,
-      "ema_20": 48104.3171,
-      "ema_50": 47413.7758,
+      "ema_20": 48104.3172,
+      "ema_50": 47413.8795,
       "ema_200": null,
       "nearest_support": 46081.0,
       "nearest_resistance": 49583.5
@@ -154,15 +154,15 @@
     "ETHUSDT": {
       "last_price": 1588.39,
       "ema_20": 1545.7411,
-      "ema_50": 1514.2357,
+      "ema_50": 1514.1676,
       "ema_200": null,
       "nearest_support": 1445.33,
       "nearest_resistance": 1589.49
     }
   },
   "portfolio_snapshot": {
-    "snapshot_id": "snap-7d6a1ef479ac4f",
-    "timestamp": "2026-12-27T18:31:18.495556Z",
+    "snapshot_id": "snap-ccee6e1e050448",
+    "timestamp": "2026-12-27T23:44:20.670117Z",
     "starting_capital_usdt": 100.0,
     "available_balance_usdt": 100.0,
     "margin_locked_usdt": 0.0,
@@ -175,7 +175,7 @@
     "kill_switch_active": false,
     "kill_switch_reason": null
   },
-  "research_signals_count": 18,
+  "research_signals_count": 14,
   "executable_signals_count": 0,
   "disagreements": []
 }
