@@ -1,11 +1,11 @@
-"""Standardized strategy performance metrics calculator (gross vs net after fees & slippage)."""
+"""Standardized USDT Perpetual Futures performance metrics calculator (net of fees, slippage & funding)."""
 
 from __future__ import annotations
 
 import math
 from collections.abc import Sequence
 
-from core.models import ClosedTrade, StrategyMetrics, ValidationDecision
+from core.models import ClosedTrade, PositionSide, StrategyMetrics, ValidationDecision
 
 
 def compute_max_drawdown_pct(equity_values: Sequence[float]) -> float:
@@ -31,7 +31,7 @@ def compute_max_losing_streak(trades: Sequence[ClosedTrade]) -> int:
     longest = 0
     current = 0
     for tr in ordered:
-        if tr.net_pnl_inr <= 0:
+        if tr.net_pnl_usdt <= 0:
             current += 1
             if current > longest:
                 longest = current
@@ -43,13 +43,13 @@ def compute_max_losing_streak(trades: Sequence[ClosedTrade]) -> int:
 def compute_strategy_metrics(
     strategy_name: str,
     trades: Sequence[ClosedTrade],
-    starting_capital_inr: float = 5000.0,
+    starting_capital_usdt: float = 100.0,
     equity_curve: Sequence[float] | None = None,
-    strategy_version: str = "1.0.0",
+    strategy_version: str = "2.0.0",
     period_label: str = "FULL",
     validation_decision: ValidationDecision = ValidationDecision.NEEDS_MORE_TESTING,
 ) -> StrategyMetrics:
-    """Calculate complete net-of-costs strategy statistics from closed trades and equity history."""
+    """Calculate complete net-of-costs USDT futures statistics from closed trades and equity curve."""
     ordered = sorted(trades, key=lambda t: t.exit_timestamp)
     total_trades = len(ordered)
 
@@ -63,52 +63,53 @@ def compute_strategy_metrics(
             validation_decision=validation_decision,
         )
 
-    wins = [t for t in ordered if t.net_pnl_inr > 0]
-    losses = [t for t in ordered if t.net_pnl_inr <= 0]
+    wins = [t for t in ordered if t.net_pnl_usdt > 0]
+    losses = [t for t in ordered if t.net_pnl_usdt <= 0]
+    long_trades = sum(1 for t in ordered if t.position_side == PositionSide.LONG)
+    short_trades = sum(1 for t in ordered if t.position_side == PositionSide.SHORT)
 
     win_count = len(wins)
     loss_count = len(losses)
     win_rate_pct = (win_count / total_trades) * 100.0
 
-    gross_profit = sum(t.net_pnl_inr for t in wins)
-    gross_loss = abs(sum(t.net_pnl_inr for t in losses))
+    gross_profit = sum(t.net_pnl_usdt for t in wins)
+    gross_loss = abs(sum(t.net_pnl_usdt for t in losses))
     if gross_loss > 0:
         profit_factor = gross_profit / gross_loss
     elif gross_profit > 0:
-        # Cap infinite PF to a realistic finite upper bound for numeric comparison
         profit_factor = 10.0
     else:
         profit_factor = 0.0
 
     avg_win = (gross_profit / win_count) if win_count > 0 else 0.0
     avg_loss = (-gross_loss / loss_count) if loss_count > 0 else 0.0
-    expectancy = sum(t.net_pnl_inr for t in ordered) / total_trades
+    expectancy = sum(t.net_pnl_usdt for t in ordered) / total_trades
 
-    # Realized average risk/reward: avg_win / abs(avg_loss)
     if avg_loss < 0 and avg_win > 0:
         avg_rr = avg_win / abs(avg_loss)
     else:
-        # Fallback to planned R:R if no losing trades yet
-        planned_rrs = [
-            (t.target_price - t.entry_price) / (t.entry_price - t.stop_loss)
-            for t in ordered
-            if t.entry_price > t.stop_loss
-        ]
+        planned_rrs: list[float] = []
+        for t in ordered:
+            risk = abs(t.entry_price - t.stop_loss)
+            reward = abs(t.target_price - t.entry_price)
+            if risk > 0:
+                planned_rrs.append(reward / risk)
         avg_rr = (sum(planned_rrs) / len(planned_rrs)) if planned_rrs else 0.0
 
-    gross_pnl = sum(t.gross_pnl_inr for t in ordered)
-    total_fees = sum(t.fees_inr for t in ordered)
-    total_slippage = sum(t.slippage_inr for t in ordered)
-    net_pnl = sum(t.net_pnl_inr for t in ordered)
-    net_return_pct = (net_pnl / starting_capital_inr) * 100.0 if starting_capital_inr > 0 else 0.0
+    gross_pnl = sum(t.gross_pnl_usdt for t in ordered)
+    total_fees = sum(t.fees_usdt for t in ordered)
+    total_slippage = sum(t.slippage_usdt for t in ordered)
+    total_funding = sum(t.funding_pnl_usdt for t in ordered)
+    net_pnl = sum(t.net_pnl_usdt for t in ordered)
+    net_return_pct = (net_pnl / starting_capital_usdt) * 100.0 if starting_capital_usdt > 0 else 0.0
 
     if equity_curve is not None and len(equity_curve) > 0:
         curve_vals = list(equity_curve)
     else:
-        eq = starting_capital_inr
+        eq = starting_capital_usdt
         curve_vals = [eq]
         for tr in ordered:
-            eq += tr.net_pnl_inr
+            eq += tr.net_pnl_usdt
             curve_vals.append(eq)
 
     max_dd = compute_max_drawdown_pct(curve_vals)
@@ -121,18 +122,21 @@ def compute_strategy_metrics(
         total_trades=total_trades,
         winning_trades=win_count,
         losing_trades=loss_count,
+        long_trades=long_trades,
+        short_trades=short_trades,
         win_rate_pct=round(win_rate_pct, 2),
         profit_factor=round(profit_factor, 3) if math.isfinite(profit_factor) else 0.0,
-        avg_win_inr=round(avg_win, 2),
-        avg_loss_inr=round(avg_loss, 2),
-        expectancy_inr=round(expectancy, 2),
+        avg_win_usdt=round(avg_win, 4),
+        avg_loss_usdt=round(avg_loss, 4),
+        expectancy_usdt=round(expectancy, 4),
         avg_risk_reward=round(avg_rr, 2),
         max_drawdown_pct=round(max_dd, 2),
         max_losing_streak=max_streak,
-        gross_pnl_inr=round(gross_pnl, 2),
-        total_fees_inr=round(total_fees, 2),
-        total_slippage_inr=round(total_slippage, 2),
-        net_pnl_inr=round(net_pnl, 2),
+        gross_pnl_usdt=round(gross_pnl, 4),
+        total_fees_usdt=round(total_fees, 4),
+        total_slippage_usdt=round(total_slippage, 4),
+        total_funding_pnl_usdt=round(total_funding, 4),
+        net_pnl_usdt=round(net_pnl, 4),
         net_return_pct=round(net_return_pct, 2),
         validation_decision=validation_decision,
     )

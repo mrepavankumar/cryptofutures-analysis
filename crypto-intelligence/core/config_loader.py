@@ -1,4 +1,4 @@
-"""Validated YAML + Environment configuration loader with hard paper-trading safety locks."""
+"""Validated YAML + Environment configuration loader with hard PAPER_ONLY and Isolated <=2x locks."""
 
 from __future__ import annotations
 
@@ -27,7 +27,7 @@ class EnvCredentials(BaseSettings):
     trading_mode: str = Field(default="PAPER_ONLY", alias="TRADING_MODE")
     coinswitch_api_key: str | None = Field(default=None, alias="COINSWITCH_API_KEY")
     coinswitch_secret_key: str | None = Field(default=None, alias="COINSWITCH_SECRET_KEY")
-    coinswitch_exchange: str = Field(default="coinswitchx", alias="COINSWITCH_EXCHANGE")
+    coinswitch_exchange: str = Field(default="EXCHANGE_2", alias="COINSWITCH_EXCHANGE")
 
     llm_provider: str | None = Field(default=None, alias="LLM_PROVIDER")
     llm_model: str | None = Field(default=None, alias="LLM_MODEL")
@@ -67,10 +67,11 @@ class EnvCredentials(BaseSettings):
 class AppSection(BaseModel):
     name: str
     version: str
+    instrument_type: str = "USDT_PERPETUAL_FUTURES"
     trading_mode: str = "PAPER_ONLY"
     live_trading_enabled: bool = False
-    timezone: str = "Asia/Kolkata"
-    quote_currency: str = "INR"
+    timezone: str = "UTC"
+    quote_currency: str = "USDT"
 
     @model_validator(mode="after")
     def enforce_live_trading_disabled(self) -> AppSection:
@@ -82,21 +83,22 @@ class AppSection(BaseModel):
 
 
 class PortfolioSettings(BaseModel):
-    starting_capital_inr: float = Field(default=5000.0, gt=0)
-    default_maker_fee_pct: float = Field(default=0.002, ge=0)
-    default_taker_fee_pct: float = Field(default=0.004, ge=0)
-    fee_gst_pct: float = Field(default=0.18, ge=0)
-    default_slippage_bps: float = Field(default=15.0, ge=0)
-    track_indian_tds_memo: bool = True
-    indian_tds_rate_pct: float = Field(default=0.01, ge=0)
+    starting_capital_usdt: float = Field(default=100.0, gt=0)
+    default_maker_fee_pct: float = Field(default=0.0002, ge=0)
+    default_taker_fee_pct: float = Field(default=0.0005, ge=0)
+    default_slippage_bps: float = Field(default=8.0, ge=0)
+    default_funding_rate_8h: float = Field(default=0.0001)
+    funding_interval_hours: int = Field(default=8, ge=1)
+    maintenance_margin_rate: float = Field(default=0.005, gt=0, lt=0.5)
 
 
 class MarketDataSettings(BaseModel):
-    primary_provider: str = "coinswitch_spot"
-    primary_exchange: str = "coinswitchx"
-    fallback_provider: str = "binance_public"
-    fallback_fx_symbol: str = "USDT/INR"
-    fallback_usd_inr_rate: float = Field(default=84.5, gt=0)
+    primary_provider: str = "coinswitch_futures"
+    primary_exchange: str = "EXCHANGE_2"
+    fallback_provider: str = "binance_futures_public"
+    min_avg_daily_volume_usdt: float = Field(default=45_000_000.0, gt=0)
+    min_24h_volume_usdt: float = Field(default=45_000_000.0, gt=0)
+    max_dynamic_pairs: int = Field(default=5, ge=0)
     max_data_age_seconds: int = Field(default=600, gt=0)
     request_timeout_seconds: float = Field(default=15.0, gt=0)
     max_retries: int = Field(default=4, ge=1)
@@ -119,35 +121,43 @@ class StorageSettings(BaseModel):
 
 
 class RiskCapitalRules(BaseModel):
-    starting_capital_inr: float = Field(default=5000.0, gt=0)
-    spot_only: bool = True
-    allow_leverage: bool = False
-    max_leverage: float = Field(default=1.0, ge=1.0, le=1.0)
+    starting_capital_usdt: float = Field(default=100.0, gt=0)
+    market_type: str = "USDT_PERPETUAL_FUTURES"
+    margin_mode: str = "ISOLATED"
+    default_leverage: float = Field(default=1.0, ge=1.0, le=2.0)
+    max_leverage: float = Field(default=2.0, ge=1.0, le=2.0)
     allow_borrowing: bool = False
     allow_martingale: bool = False
     allow_averaging_down: bool = False
+    allow_same_symbol_hedging: bool = False
 
     @model_validator(mode="after")
-    def enforce_spot_only(self) -> RiskCapitalRules:
-        if not self.spot_only or self.allow_leverage or self.allow_borrowing or self.allow_martingale:
-            raise ValueError("Risk safety violation: Spot-only, no leverage, no borrowing, no martingale required.")
+    def enforce_isolated_low_leverage(self) -> RiskCapitalRules:
+        if self.margin_mode.upper() != "ISOLATED":
+            raise ValueError("Risk safety violation: margin_mode MUST be 'ISOLATED' (cross margin disabled).")
+        if self.max_leverage > 2.0 or self.default_leverage > self.max_leverage:
+            raise ValueError("Risk safety violation: leverage is strictly capped at <= 2.0x.")
+        if self.allow_borrowing or self.allow_martingale or self.allow_averaging_down or self.allow_same_symbol_hedging:
+            raise ValueError("Risk safety violation: borrowing, martingale, averaging down, and hedging are disabled.")
         return self
 
 
 class PerTradeRiskRules(BaseModel):
     min_risk_pct: float = Field(default=0.005, gt=0, le=0.02)
     max_risk_pct: float = Field(default=0.01, gt=0, le=0.02)
-    max_risk_inr: float = Field(default=50.0, gt=0, le=50.0)
-    max_position_pct_of_equity: float = Field(default=0.48, gt=0, le=1.0)
+    max_margin_pct_of_equity: float = Field(default=0.45, gt=0, le=0.5)
     min_risk_reward_ratio: float = Field(default=1.5, ge=1.0)
-    default_exchange_min_order_inr: float = Field(default=150.0, gt=0)
+    default_exchange_min_notional_usdt: float = Field(default=5.0, gt=0)
+    liquidation_safety_buffer_pct: float = Field(default=0.05, ge=0.02, le=0.5)
+    max_adverse_funding_rate_8h: float = Field(default=0.0008, gt=0, le=0.01)
 
 
 class PortfolioRiskRules(BaseModel):
     max_concurrent_positions: int = Field(default=2, ge=1, le=2)
-    daily_loss_limit_inr: float = Field(default=100.0, gt=0)
-    weekly_loss_limit_inr: float = Field(default=250.0, gt=0)
-    max_portfolio_drawdown_pct: float = Field(default=0.10, gt=0, le=0.5)
+    max_positions_per_symbol: int = Field(default=1, ge=1, le=1)
+    daily_loss_limit_pct: float = Field(default=0.02, gt=0, le=0.10)
+    weekly_loss_limit_pct: float = Field(default=0.05, gt=0, le=0.20)
+    max_portfolio_drawdown_pct: float = Field(default=0.10, gt=0, le=0.50)
 
 
 class KillSwitchRules(BaseModel):
@@ -166,9 +176,10 @@ class RiskLimitsConfig(BaseModel):
 
 
 class StrategyDefinition(BaseModel):
-    version: str = "1.0.0"
+    version: str = "2.0.0"
     enabled: bool = True
     timeframe: str
+    allow_short: bool = True
     description: str = ""
     params: dict[str, Any] = Field(default_factory=dict)
 
@@ -176,15 +187,29 @@ class StrategyDefinition(BaseModel):
 class WatchlistCoin(BaseModel):
     symbol: str
     base: str
-    quote: str = "INR"
+    quote: str = "USDT"
     sector: str
     coingecko_id: str | None = None
     defillama_slug: str | None = None
     github_repo: str | None = None
 
 
+class LiquidityFilterConfig(BaseModel):
+    min_avg_daily_volume_usdt: float = Field(default=45_000_000.0, gt=0)
+    min_24h_volume_usdt: float = Field(default=45_000_000.0, gt=0)
+    avg_volume_lookback_days: int = Field(default=7, ge=1, le=30)
+    max_dynamic_additions: int = Field(default=5, ge=0, le=20)
+
+
+class ExclusionsConfig(BaseModel):
+    excluded_bases: list[str] = Field(default_factory=list)
+    excluded_prefixes: list[str] = Field(default_factory=list)
+
+
 class WatchlistConfig(BaseModel):
     benchmark_symbols: dict[str, str]
+    liquidity_filter: LiquidityFilterConfig = Field(default_factory=LiquidityFilterConfig)
+    exclusions: ExclusionsConfig = Field(default_factory=ExclusionsConfig)
     watchlist: list[WatchlistCoin]
 
 

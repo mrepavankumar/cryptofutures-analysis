@@ -1,4 +1,4 @@
-"""Orchestrated MarketDataRouter selecting CoinSwitch PRO primary with seamless fallback."""
+"""Orchestrated MarketDataRouter selecting CoinSwitch PRO Futures v2 primary with Binance USDT-M fallback."""
 
 from __future__ import annotations
 
@@ -11,9 +11,10 @@ from core.data_providers.base import (
     FeeSchedule,
     MarketDataProvider,
     OrderBookSnapshot,
+    normalize_futures_symbol,
 )
-from core.data_providers.coinswitch_spot import CoinSwitchSpotClient
-from core.data_providers.fallback_market import PublicSpotFallbackProvider
+from core.data_providers.coinswitch_futures import CoinSwitchFuturesClient
+from core.data_providers.fallback_market import BinanceFuturesFallbackProvider
 from core.models import Candle, MarketPrice, SymbolTradeRules
 from database.repositories import TradingRepository
 
@@ -28,18 +29,18 @@ class ActiveProviderStatus:
 
 
 class MarketDataRouter:
-    """Routes market-data reads to CoinSwitch PRO primary, falling back transparently if unavailable."""
+    """Routes USDT Perpetual Futures market-data reads to CoinSwitch primary with transparent fallback."""
 
     def __init__(
         self,
         primary: MarketDataProvider | None,
         fallback: MarketDataProvider,
-        primary_exchange: str = "coinswitchx",
+        primary_exchange: str = "EXCHANGE_2",
         repo: TradingRepository | None = None,
     ) -> None:
         self.primary = primary
         self.fallback = fallback
-        self.primary_exchange = primary_exchange
+        self.primary_exchange = primary_exchange.upper()
         self.repo = repo
         self._last_status = ActiveProviderStatus(
             provider_name=primary.provider_name if primary else fallback.provider_name,
@@ -57,13 +58,14 @@ class MarketDataRouter:
         if config.has_coinswitch_credentials:
             assert config.credentials.coinswitch_api_key is not None
             assert config.credentials.coinswitch_secret_key is not None
-            client = CoinSwitchSpotClient(
+            client = CoinSwitchFuturesClient(
                 api_key=config.credentials.coinswitch_api_key,
                 secret_key=config.credentials.coinswitch_secret_key,
                 timeout_seconds=config.market_data.request_timeout_seconds,
                 max_retries=config.market_data.max_retries,
                 max_data_age_seconds=config.market_data.max_data_age_seconds,
-                fee_gst_pct=config.portfolio.fee_gst_pct,
+                default_maker_fee_pct=config.portfolio.default_maker_fee_pct,
+                default_taker_fee_pct=config.portfolio.default_taker_fee_pct,
             )
             try:
                 client.sync_server_time()
@@ -71,12 +73,10 @@ class MarketDataRouter:
                 logger.warning("CoinSwitch initial server-time sync failed (will retry/fallback): %s", exc)
             primary = client
 
-        fallback = PublicSpotFallbackProvider(
-            static_usd_inr_fallback=config.market_data.fallback_usd_inr_rate,
-            default_min_order_inr=config.risk_limits.per_trade.default_exchange_min_order_inr,
+        fallback = BinanceFuturesFallbackProvider(
+            default_min_notional_usdt=config.risk_limits.per_trade.default_exchange_min_notional_usdt,
             default_maker_fee_pct=config.portfolio.default_maker_fee_pct,
             default_taker_fee_pct=config.portfolio.default_taker_fee_pct,
-            fee_gst_pct=config.portfolio.fee_gst_pct,
             timeout_seconds=config.market_data.request_timeout_seconds,
             max_data_age_seconds=config.market_data.max_data_age_seconds,
         )
@@ -92,32 +92,27 @@ class MarketDataRouter:
         return self._last_status
 
     def get_ticker(self, symbol: str, persist: bool = True) -> MarketPrice:
-        price: MarketPrice
+        sym = normalize_futures_symbol(symbol)
         if self.primary is not None:
             try:
-                price = self.primary.get_ticker(symbol, exchange=self.primary_exchange)
+                price = self.primary.get_ticker(sym, exchange=self.primary_exchange)
                 self._last_status = ActiveProviderStatus(
                     provider_name=price.source,
                     is_fallback=False,
-                    reason="Primary CoinSwitch PRO Spot API active",
+                    reason="Primary CoinSwitch PRO Futures v2 API active",
                 )
                 if persist and self.repo is not None:
                     self.repo.upsert_market_price(price)
                 return price
             except DataProviderError as exc:
-                logger.warning(
-                    "Primary provider failed for ticker %s (%s); switching to fallback provider '%s'.",
-                    symbol,
-                    exc,
-                    self.fallback.provider_name,
-                )
+                logger.warning("Primary futures ticker failed for %s (%s); using fallback.", sym, exc)
                 self._last_status = ActiveProviderStatus(
                     provider_name=self.fallback.provider_name,
                     is_fallback=True,
                     reason=f"Primary unavailable: {exc}",
                 )
 
-        price = self.fallback.get_ticker(symbol, exchange="binance_public")
+        price = self.fallback.get_ticker(sym, exchange="binance_futures_public")
         self._last_status = ActiveProviderStatus(
             provider_name=price.source,
             is_fallback=True,
@@ -127,33 +122,48 @@ class MarketDataRouter:
             self.repo.upsert_market_price(price)
         return price
 
-    def get_watchlist_tickers(self, symbols: list[str], persist: bool = True) -> dict[str, MarketPrice]:
-        """Fetch tickers for a list of watchlist symbols with per-symbol resilience."""
-        results: dict[str, MarketPrice] = {}
+    def get_all_tickers(self, persist: bool = False) -> dict[str, MarketPrice]:
         if self.primary is not None:
             try:
-                all_tickers = self.primary.get_all_tickers(exchange=self.primary_exchange)
-                for sym in symbols:
-                    if sym.upper() in all_tickers:
-                        results[sym.upper()] = all_tickers[sym.upper()]
-                if results:
+                tickers = self.primary.get_all_tickers(exchange=self.primary_exchange)
+                if tickers:
                     self._last_status = ActiveProviderStatus(
                         provider_name=self.primary.provider_name,
                         is_fallback=False,
-                        reason="Primary CoinSwitch PRO Spot API active",
+                        reason="Primary CoinSwitch PRO Futures v2 API active",
                     )
                     if persist and self.repo is not None:
-                        for price in results.values():
+                        for price in tickers.values():
                             self.repo.upsert_market_price(price)
+                    return tickers
             except DataProviderError as exc:
-                logger.warning("Primary all-tickers failed (%s); falling back per-symbol.", exc)
+                logger.warning("Primary all-pairs futures ticker failed (%s); using fallback.", exc)
 
-        missing = [s.upper() for s in symbols if s.upper() not in results]
-        for sym in missing:
-            try:
-                results[sym] = self.get_ticker(sym, persist=persist)
-            except DataProviderError as exc:
-                logger.error("Failed fetching ticker for %s on all providers: %s", sym, exc)
+        tickers = self.fallback.get_all_tickers(exchange="binance_futures_public")
+        self._last_status = ActiveProviderStatus(
+            provider_name=self.fallback.provider_name,
+            is_fallback=True,
+            reason="Fallback Binance USDT-M Futures public API",
+        )
+        if persist and self.repo is not None:
+            for price in tickers.values():
+                self.repo.upsert_market_price(price)
+        return tickers
+
+    def get_watchlist_tickers(self, symbols: list[str], persist: bool = True) -> dict[str, MarketPrice]:
+        norm_syms = [normalize_futures_symbol(s) for s in symbols]
+        all_t = self.get_all_tickers(persist=False)
+        results: dict[str, MarketPrice] = {}
+        for sym in norm_syms:
+            if sym in all_t:
+                results[sym] = all_t[sym]
+                if persist and self.repo is not None:
+                    self.repo.upsert_market_price(all_t[sym])
+            else:
+                try:
+                    results[sym] = self.get_ticker(sym, persist=persist)
+                except DataProviderError as exc:
+                    logger.error("Failed fetching futures ticker for %s on all providers: %s", sym, exc)
         return results
 
     def get_candles(
@@ -164,12 +174,11 @@ class MarketDataRouter:
         persist: bool = True,
         prefer_deep_fallback: bool = False,
     ) -> list[Candle]:
-        """Fetch historical OHLCV candles, using fallback for deep multi-bar backtests or outages."""
-        candles: list[Candle] = []
+        sym = normalize_futures_symbol(symbol)
         if self.primary is not None and not prefer_deep_fallback:
             try:
                 candles = self.primary.get_candles(
-                    symbol=symbol,
+                    symbol=sym,
                     timeframe=timeframe,
                     limit=limit,
                     exchange=self.primary_exchange,
@@ -179,42 +188,44 @@ class MarketDataRouter:
                         self.repo.save_candles(candles)
                     return candles
             except DataProviderError as exc:
-                logger.warning("Primary candles failed for %s (%s): %s; using fallback.", symbol, timeframe, exc)
+                logger.warning("Primary candles failed for %s (%s): %s; using fallback.", sym, timeframe, exc)
 
         candles = self.fallback.get_candles(
-            symbol=symbol,
+            symbol=sym,
             timeframe=timeframe,
             limit=limit,
-            exchange="binance_public",
+            exchange="binance_futures_public",
         )
         if persist and self.repo is not None and candles:
             self.repo.save_candles(candles)
         return candles
 
     def get_order_book(self, symbol: str) -> OrderBookSnapshot | None:
+        sym = normalize_futures_symbol(symbol)
         if self.primary is not None:
             try:
-                book = self.primary.get_order_book(symbol, exchange=self.primary_exchange)
+                book = self.primary.get_order_book(sym, exchange=self.primary_exchange)
                 if book is not None:
                     return book
             except DataProviderError as exc:
-                logger.warning("Primary order book failed for %s (%s); using fallback.", symbol, exc)
+                logger.warning("Primary order book failed for %s (%s); using fallback.", sym, exc)
         try:
-            return self.fallback.get_order_book(symbol, exchange="binance_public")
+            return self.fallback.get_order_book(sym, exchange="binance_futures_public")
         except DataProviderError as exc:
-            logger.warning("Fallback order book failed for %s: %s", symbol, exc)
+            logger.warning("Fallback order book failed for %s: %s", sym, exc)
             return None
 
     def get_trade_rules(self, symbol: str) -> SymbolTradeRules:
+        sym = normalize_futures_symbol(symbol)
         if self.primary is not None:
             try:
-                rules_map = self.primary.get_trade_rules(exchange=self.primary_exchange, symbol=symbol)
-                if symbol.upper() in rules_map:
-                    return rules_map[symbol.upper()]
+                rules_map = self.primary.get_trade_rules(exchange=self.primary_exchange, symbol=sym)
+                if sym in rules_map:
+                    return rules_map[sym]
             except DataProviderError as exc:
-                logger.warning("Primary tradeInfo failed for %s (%s); using fallback defaults.", symbol, exc)
-        fallback_map = self.fallback.get_trade_rules(exchange="binance_public", symbol=symbol)
-        return fallback_map[symbol.upper()]
+                logger.warning("Primary instrument_info failed for %s (%s); using fallback defaults.", sym, exc)
+        fallback_map = self.fallback.get_trade_rules(exchange="binance_futures_public", symbol=sym)
+        return fallback_map[sym]
 
     def get_trading_fee(self) -> FeeSchedule:
         if self.primary is not None:
@@ -223,7 +234,7 @@ class MarketDataRouter:
                 if fee is not None:
                     return fee
             except DataProviderError as exc:
-                logger.warning("Primary tradingFee failed (%s); using configured defaults.", exc)
-        fallback_fee = self.fallback.get_trading_fee(exchange="binance_public")
+                logger.warning("Primary fee lookup failed (%s); using configured defaults.", exc)
+        fallback_fee = self.fallback.get_trading_fee(exchange="binance_futures_public")
         assert fallback_fee is not None
         return fallback_fee

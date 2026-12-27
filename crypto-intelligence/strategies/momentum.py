@@ -1,4 +1,4 @@
-"""Strategy 4: Momentum Trading (ROC + MACD Expansion + EMA/VWAP Persistence)."""
+"""Strategy 4: Symmetric Long/Short Momentum Trading (ROC + MACD Expansion + EMA/VWAP Persistence)."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from strategies.indicators import compute_all_indicators, compute_atr, compute_e
 
 
 class MomentumTradingStrategy(BaseStrategy):
-    """Spot time-series momentum strategy combining ROC, MACD expansion, EMAs, VWAP, and volume."""
+    """Symmetric perpetual futures time-series momentum strategy."""
 
     name: str = "momentum_trading"
     min_bars_required: int = 60
@@ -28,30 +28,29 @@ class MomentumTradingStrategy(BaseStrategy):
         min_roc = float(self.params.get("min_roc_pct", 0.05))
         ema_short_p = int(self.params.get("ema_short", 20))
         ema_long_p = int(self.params.get("ema_long", 50))
-        rsi_min = float(self.params.get("rsi_min", 55.0))
-        rsi_max = float(self.params.get("rsi_max", 75.0))
+        rsi_l_min = float(self.params.get("rsi_long_min", 55.0))
+        rsi_l_max = float(self.params.get("rsi_long_max", 75.0))
+        rsi_s_min = float(self.params.get("rsi_short_min", 25.0))
+        rsi_s_max = float(self.params.get("rsi_short_max", 45.0))
         vol_ma_p = int(self.params.get("volume_ma_period", 20))
         min_vol_ratio = float(self.params.get("min_volume_ratio", 1.15))
         atr_p = int(self.params.get("atr_period", 14))
         stop_mult = float(self.params.get("stop_atr_multiplier", 2.0))
         target_mult = float(self.params.get("target_atr_multiplier", 3.6))
 
-        if (
-            roc_p == 14
-            and vol_ma_p == 20
-            and {
-                "roc",
-                "macd",
-                "macd_signal",
-                "macd_hist",
-                "ema_20",
-                "ema_50",
-                "vwap",
-                "rsi_14",
-                "atr_14",
-                "volume_ratio",
-            }.issubset(df.columns)
-        ):
+        req = {
+            "roc",
+            "macd",
+            "macd_signal",
+            "macd_hist",
+            "ema_20",
+            "ema_50",
+            "vwap",
+            "rsi_14",
+            "atr_14",
+            "volume_ratio",
+        }
+        if roc_p == 14 and vol_ma_p == 20 and req.issubset(df.columns):
             data = df
         else:
             data = compute_all_indicators(df, volume_ma_period=vol_ma_p, roc_period=roc_p)
@@ -79,62 +78,113 @@ class MomentumTradingStrategy(BaseStrategy):
         if any(pd.isna(v) for v in (roc, es, el, macd_line, macd_sig, macd_h, prev_macd_h, rsi, atr)) or atr <= 0:
             return self._hold(symbol, "Indicator warm-up incomplete.")
 
-        # Momentum exhaustion / reversal exit
+        vol_ok = vol_ratio >= min_vol_ratio
+
+        # 1. LONG Momentum Entry
+        bull_roc = roc >= min_roc
+        bull_macd = macd_line > macd_sig and macd_h > prev_macd_h and macd_h > 0
+        bull_trend = close > es > el
+        bull_vwap = True if vwap is None else (close >= vwap)
+        bull_rsi = rsi_l_min <= rsi <= rsi_l_max
+
+        if bull_roc and bull_macd and bull_trend and bull_vwap and bull_rsi and vol_ok:
+            stop_loss = close - (stop_mult * atr)
+            target_price = close + (target_mult * atr)
+            rr = (target_price - close) / (close - stop_loss) if close > stop_loss else 0.0
+            conf = min(0.87, 0.58 + min(0.15, roc) + (0.06 if vwap is not None and close > vwap else 0.0))
+            indicators = [
+                f"ROC_{roc_p}_BULLISH",
+                "MACD_HIST_EXPANDING_UP",
+                f"EMA_{ema_short_p}_ABOVE_EMA_{ema_long_p}",
+                "VOLUME_CONFIRMED",
+            ]
+            if vwap is not None:
+                indicators.append("ABOVE_VWAP")
+            return StrategyOutput(
+                strategy_name=self.name,
+                strategy_version=self.version,
+                symbol=symbol,
+                timeframe=self.timeframe,
+                action=SignalAction.LONG,
+                entry_price=round(close, 6),
+                stop_loss=round(stop_loss, 6),
+                target_price=round(target_price, 6),
+                risk_reward=round(rr, 2),
+                confidence=round(conf, 3),
+                indicators_used=indicators,
+                reasoning=(
+                    f"LONG momentum: {roc_p}-bar ROC +{roc * 100:.2f}%, expanding MACD hist ({macd_h:.5f}), "
+                    f"EMA{ema_short_p} > EMA{ema_long_p}, RSI {rsi:.1f}, vol {vol_ratio:.2f}x."
+                ),
+                metadata={"roc_pct": round(roc * 100, 2), "rsi": round(rsi, 2), "vol_ratio": round(vol_ratio, 2)},
+            )
+
+        # 2. SHORT Momentum Entry
+        bear_roc = roc <= -min_roc
+        bear_macd = macd_line < macd_sig and macd_h < prev_macd_h and macd_h < 0
+        bear_trend = close < es < el
+        bear_vwap = True if vwap is None else (close <= vwap)
+        bear_rsi = rsi_s_min <= rsi <= rsi_s_max
+
+        if self.allow_short and bear_roc and bear_macd and bear_trend and bear_vwap and bear_rsi and vol_ok:
+            stop_loss = close + (stop_mult * atr)
+            target_price = max(close - (target_mult * atr), close * 0.50)
+            rr = (close - target_price) / (stop_loss - close) if stop_loss > close else 0.0
+            conf = min(0.87, 0.58 + min(0.15, abs(roc)) + (0.06 if vwap is not None and close < vwap else 0.0))
+            indicators = [
+                f"ROC_{roc_p}_BEARISH",
+                "MACD_HIST_EXPANDING_DOWN",
+                f"EMA_{ema_short_p}_BELOW_EMA_{ema_long_p}",
+                "VOLUME_CONFIRMED",
+            ]
+            if vwap is not None:
+                indicators.append("BELOW_VWAP")
+            return StrategyOutput(
+                strategy_name=self.name,
+                strategy_version=self.version,
+                symbol=symbol,
+                timeframe=self.timeframe,
+                action=SignalAction.SHORT,
+                entry_price=round(close, 6),
+                stop_loss=round(stop_loss, 6),
+                target_price=round(target_price, 6),
+                risk_reward=round(rr, 2),
+                confidence=round(conf, 3),
+                indicators_used=indicators,
+                reasoning=(
+                    f"SHORT momentum: {roc_p}-bar ROC {roc * 100:.2f}%, negative expanding MACD hist ({macd_h:.5f}), "
+                    f"EMA{ema_short_p} < EMA{ema_long_p}, RSI {rsi:.1f}, vol {vol_ratio:.2f}x."
+                ),
+                metadata={"roc_pct": round(roc * 100, 2), "rsi": round(rsi, 2), "vol_ratio": round(vol_ratio, 2)},
+            )
+
+        # 3. Momentum exhaustion exits
         if roc < 0 and close < es and macd_h < 0:
             return StrategyOutput(
                 strategy_name=self.name,
                 strategy_version=self.version,
                 symbol=symbol,
                 timeframe=self.timeframe,
-                action=SignalAction.SELL,
-                entry_price=close,
+                action=SignalAction.CLOSE_LONG,
+                entry_price=round(close, 6),
                 confidence=0.69,
                 indicators_used=["ROC_NEGATIVE", "CLOSE_BELOW_EMA_SHORT", "MACD_BEARISH"],
-                reasoning=f"Momentum lost: ROC {roc * 100:.2f}%, close below EMA{ema_short_p}, MACD hist negative.",
+                reasoning=f"Close Long: momentum flipped negative (ROC {roc * 100:.2f}%), close < EMA{ema_short_p}.",
             )
-
-        strong_roc = roc >= min_roc
-        macd_expanding = macd_line > macd_sig and macd_h > prev_macd_h and macd_h > 0
-        trend_support = close > es > el
-        vwap_ok = True if vwap is None else (close >= vwap)
-        rsi_ok = rsi_min <= rsi <= rsi_max
-        vol_ok = vol_ratio >= min_vol_ratio
-
-        if strong_roc and macd_expanding and trend_support and vwap_ok and rsi_ok and vol_ok:
-            stop_loss = close - (stop_mult * atr)
-            target_price = close + (target_mult * atr)
-            risk_dist = close - stop_loss
-            rr = (target_price - close) / risk_dist if risk_dist > 0 else 0.0
-            conf = min(0.87, 0.58 + min(0.15, roc) + (0.06 if vwap is not None and close > vwap else 0.0))
-            indicators = [
-                f"ROC_{roc_p}_POSITIVE",
-                "MACD_HIST_EXPANDING",
-                f"EMA_{ema_short_p}_ABOVE_EMA_{ema_long_p}",
-                "VOLUME_CONFIRMED",
-            ]
-            if vwap is not None:
-                indicators.append("ABOVE_VWAP")
-
+        if roc > 0 and close > es and macd_h > 0:
             return StrategyOutput(
                 strategy_name=self.name,
                 strategy_version=self.version,
                 symbol=symbol,
                 timeframe=self.timeframe,
-                action=SignalAction.BUY,
-                entry_price=round(close, 4),
-                stop_loss=round(stop_loss, 4),
-                target_price=round(target_price, 4),
-                risk_reward=round(rr, 2),
-                confidence=round(conf, 3),
-                indicators_used=indicators,
-                reasoning=(
-                    f"Sustained momentum: {roc_p}-bar ROC +{roc * 100:.2f}%, expanding MACD hist ({macd_h:.4f}), "
-                    f"EMA{ema_short_p} > EMA{ema_long_p}, RSI {rsi:.1f}, vol {vol_ratio:.2f}x."
-                ),
-                metadata={"roc_pct": round(roc * 100, 2), "rsi": round(rsi, 2), "vol_ratio": round(vol_ratio, 2)},
+                action=SignalAction.CLOSE_SHORT,
+                entry_price=round(close, 6),
+                confidence=0.69,
+                indicators_used=["ROC_POSITIVE", "CLOSE_ABOVE_EMA_SHORT", "MACD_BULLISH"],
+                reasoning=f"Close Short: momentum flipped positive (ROC +{roc * 100:.2f}%), close > EMA{ema_short_p}.",
             )
 
         return self._hold(
             symbol,
-            f"No momentum setup (roc={roc * 100:.2f}%, macd_exp={macd_expanding}, trend={trend_support}, rsi={rsi:.1f}).",
+            f"No momentum entry (roc={roc * 100:.2f}%, rsi={rsi:.1f}, vol={vol_ratio:.2f}x).",
         )

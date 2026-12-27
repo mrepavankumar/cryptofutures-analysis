@@ -1,28 +1,30 @@
-# Global application settings for AI Crypto Intelligence & Autonomous Paper Trading System
+# Global application settings for AI Crypto Futures Intelligence & Autonomous Paper Trading System
 app:
-  name: "AI Crypto Intelligence & Autonomous Paper Trading System"
-  version: "0.1.0"
+  name: "AI Crypto Futures Intelligence & Autonomous Paper Trading System"
+  version: "0.2.0"
+  instrument_type: "USDT_PERPETUAL_FUTURES"
   trading_mode: "PAPER_ONLY"      # Hard lock: live exchange execution is technically disabled
   live_trading_enabled: false     # Must remain false unless separately implemented & approved
-  timezone: "Asia/Kolkata"
-  quote_currency: "INR"
+  timezone: "UTC"
+  quote_currency: "USDT"
 
 portfolio:
-  starting_capital_inr: 5000.0
-  default_maker_fee_pct: 0.002    # 0.20% conservative Spot maker estimate (updated from CoinSwitch /tradingFee when connected)
-  default_taker_fee_pct: 0.004    # 0.40% conservative Spot taker estimate
-  fee_gst_pct: 0.18               # 18% GST applied on Indian exchange trading fees
-  default_slippage_bps: 15.0      # 0.15% baseline slippage for INR spot books if depth unavailable
-  track_indian_tds_memo: true     # Informational 1% TDS sell-side memo for live-readiness awareness
-  indian_tds_rate_pct: 0.01
+  starting_capital_usdt: 100.0    # Clean $100 USDT virtual futures wallet
+  default_maker_fee_pct: 0.0002   # 0.02% standard USDT-M perpetual maker fee
+  default_taker_fee_pct: 0.0005   # 0.05% standard USDT-M perpetual taker fee
+  default_slippage_bps: 8.0       # 0.08% baseline slippage if orderbook depth unavailable
+  default_funding_rate_8h: 0.0001 # 0.01% per 8h baseline funding rate fallback
+  funding_interval_hours: 8
+  maintenance_margin_rate: 0.005  # 0.5% isolated maintenance margin rate
 
 market_data:
-  primary_provider: "coinswitch_spot"
-  primary_exchange: "coinswitchx"
-  fallback_provider: "binance_public"
-  fallback_fx_symbol: "USDT/INR"
-  fallback_usd_inr_rate: 84.5     # Fallback static FX only if live FX endpoint unreachable (explicitly flagged)
-  max_data_age_seconds: 600       # Reject quotes older than 10 minutes for execution decisions
+  primary_provider: "coinswitch_futures"
+  primary_exchange: "EXCHANGE_2"
+  fallback_provider: "binance_futures_public"
+  min_avg_daily_volume_usdt: 45000000.0   # 7-day average daily quote volume >= $45M USDT
+  min_24h_volume_usdt: 45000000.0         # Current 24h rolling quote volume >= $45M USDT
+  max_dynamic_pairs: 5                    # Up to 5 dynamic non-meme pairs added per scan
+  max_data_age_seconds: 600               # Reject stale quotes > 10 minutes old
   request_timeout_seconds: 15.0
   max_retries: 4
   timeframes:

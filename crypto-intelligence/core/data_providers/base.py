@@ -1,4 +1,4 @@
-"""Base protocols, models, timestamp validation, and exceptions for market/research providers."""
+"""Base protocols, models, timestamp validation, and exceptions for USDT Perpetual Futures providers."""
 
 from __future__ import annotations
 
@@ -28,6 +28,14 @@ class StaleDataError(DataProviderError):
     """Raised when market-data timestamps fail freshness or future-skew checks."""
 
 
+def normalize_futures_symbol(symbol: str) -> str:
+    """Normalize 'BTC/USDT', 'btcusdt', or 'BTC-USDT' into canonical 'BTCUSDT'."""
+    cleaned = symbol.upper().strip().replace("/", "").replace("-", "").replace("_", "")
+    if not cleaned.endswith("USDT"):
+        raise ValueError(f"USDT Perpetual Futures symbol must end with 'USDT', got '{symbol}'.")
+    return cleaned
+
+
 class OrderBookLevel(BaseModel):
     model_config = ConfigDict(frozen=True)
 
@@ -36,7 +44,7 @@ class OrderBookLevel(BaseModel):
 
 
 class OrderBookSnapshot(BaseModel):
-    """Spot order book depth snapshot for spread & slippage estimation."""
+    """Perpetual futures order book depth snapshot in USDT."""
 
     model_config = ConfigDict(frozen=True)
 
@@ -70,7 +78,7 @@ class OrderBookSnapshot(BaseModel):
 
 
 class FeeSchedule(BaseModel):
-    """Exchange maker/taker spot trading fee schedule."""
+    """USDT Perpetual Futures maker/taker trading fee schedule."""
 
     model_config = ConfigDict(frozen=True)
 
@@ -78,16 +86,15 @@ class FeeSchedule(BaseModel):
     source: str
     maker_fee_pct: float = Field(..., ge=0.0, le=0.05)
     taker_fee_pct: float = Field(..., ge=0.0, le=0.05)
-    gst_pct: float = Field(default=0.18, ge=0.0, le=0.5)
     fetched_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
     @property
     def effective_taker_fee_pct(self) -> float:
-        return self.taker_fee_pct * (1.0 + self.gst_pct)
+        return self.taker_fee_pct
 
     @property
     def effective_maker_fee_pct(self) -> float:
-        return self.maker_fee_pct * (1.0 + self.gst_pct)
+        return self.maker_fee_pct
 
 
 class RawFundamentalSnapshot(BaseModel):
@@ -159,7 +166,7 @@ def epoch_ms_to_utc(epoch_ms: int | float | str) -> datetime:
 
 
 class MarketDataProvider(ABC):
-    """Read-only Spot market-data provider interface (NO live order execution methods)."""
+    """Read-only USDT Perpetual Futures market-data provider (NO live order execution methods)."""
 
     provider_name: str
     is_fallback: bool
@@ -169,20 +176,24 @@ class MarketDataProvider(ABC):
         """Check upstream market-data connectivity."""
 
     @abstractmethod
-    def get_supported_pairs(self, exchange: str) -> list[str]:
-        """Return list of active trading pairs in BASE/QUOTE format."""
+    def get_supported_pairs(self, exchange: str = "EXCHANGE_2") -> list[str]:
+        """Return active USDT perpetual futures symbols (e.g. ['BTCUSDT', 'ETHUSDT'])."""
 
     @abstractmethod
-    def get_trade_rules(self, exchange: str, symbol: str | None = None) -> dict[str, SymbolTradeRules]:
-        """Return min/max quote order sizes and base/quote precisions."""
+    def get_trade_rules(
+        self,
+        exchange: str = "EXCHANGE_2",
+        symbol: str | None = None,
+    ) -> dict[str, SymbolTradeRules]:
+        """Return min notional, step size, tick size, leverage bounds, and fee schedule."""
 
     @abstractmethod
-    def get_ticker(self, symbol: str, exchange: str) -> MarketPrice:
-        """Fetch latest 24h spot ticker with validated timestamp."""
+    def get_ticker(self, symbol: str, exchange: str = "EXCHANGE_2") -> MarketPrice:
+        """Fetch latest 24h futures ticker including funding rate & quote volume in USDT."""
 
     @abstractmethod
-    def get_all_tickers(self, exchange: str) -> dict[str, MarketPrice]:
-        """Fetch 24h spot tickers across all supported pairs on an exchange."""
+    def get_all_tickers(self, exchange: str = "EXCHANGE_2") -> dict[str, MarketPrice]:
+        """Fetch 24h futures tickers across all active USDT perpetual symbols."""
 
     @abstractmethod
     def get_candles(
@@ -190,17 +201,17 @@ class MarketDataProvider(ABC):
         symbol: str,
         timeframe: str,
         limit: int = 200,
-        exchange: str = "coinswitchx",
+        exchange: str = "EXCHANGE_2",
     ) -> list[Candle]:
-        """Fetch historical OHLCV candles sorted ascending by open_time."""
+        """Fetch historical OHLCV candles in USDT sorted ascending by open_time."""
 
     @abstractmethod
-    def get_order_book(self, symbol: str, exchange: str) -> OrderBookSnapshot | None:
-        """Fetch spot order-book bids/asks snapshot if supported."""
+    def get_order_book(self, symbol: str, exchange: str = "EXCHANGE_2") -> OrderBookSnapshot | None:
+        """Fetch perpetual order-book bids/asks snapshot."""
 
     @abstractmethod
-    def get_trading_fee(self, exchange: str) -> FeeSchedule | None:
-        """Fetch effective maker/taker spot trading fee schedule if supported."""
+    def get_trading_fee(self, exchange: str = "EXCHANGE_2") -> FeeSchedule | None:
+        """Fetch effective maker/taker futures fee schedule."""
 
 
 class FundamentalDataProvider(ABC):

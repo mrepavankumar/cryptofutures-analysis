@@ -1,20 +1,22 @@
-# Versioned Strategy Configurations (Agent 5)
-# All 5 core strategies + 1 bonus volatility-squeeze strategy.
+# Versioned Strategy Configurations (Agent 5 — Symmetric Long & Short USDT Perpetual Futures)
 # No strategy may signal from a single indicator; multi-factor confluence is mandatory.
 
 strategies:
   ema_trend_following:
-    version: "1.0.0"
+    version: "2.0.0"
     enabled: true
     timeframe: "4h"
-    description: "Multi-EMA alignment (9/20/50/200) with MACD momentum & volume confirmation"
+    allow_short: true
+    description: "Symmetric Long/Short multi-EMA alignment (9/20/50/200) with MACD momentum & volume confirmation"
     params:
       ema_fast: 9
       ema_mid: 20
       ema_slow: 50
       ema_trend: 200
-      rsi_min: 48.0
-      rsi_max: 72.0
+      rsi_long_min: 48.0
+      rsi_long_max: 72.0
+      rsi_short_min: 28.0
+      rsi_short_max: 52.0
       volume_ma_period: 20
       min_volume_ratio: 1.10
       atr_period: 14
@@ -22,50 +24,59 @@ strategies:
       target_atr_multiplier: 3.2
 
   rsi_mean_reversion:
-    version: "1.0.0"
+    version: "2.0.0"
     enabled: true
     timeframe: "1h"
-    description: "Oversold RSI + Lower Bollinger Band touch + bullish RSI turn in non-crash structure"
+    allow_short: true
+    description: "Symmetric Long oversold / Short overbought RSI reversal + Bollinger Band touch + EMA200 stretch guard"
     params:
       rsi_period: 14
       rsi_oversold: 32.0
-      rsi_exit: 62.0
+      rsi_overbought: 68.0
+      rsi_long_exit: 60.0
+      rsi_short_exit: 40.0
       bb_period: 20
       bb_std: 2.0
       ema_trend_filter: 200
-      max_distance_below_ema200_pct: 0.12
+      max_distance_from_ema200_pct: 0.14
       atr_period: 14
       stop_atr_multiplier: 1.5
       target_rr: 2.0
 
   volume_confirmed_breakout:
-    version: "1.0.0"
+    version: "2.0.0"
     enabled: true
     timeframe: "4h"
-    description: "Resistance breakout with strong relative volume surge, EMA trend support & ATR stop"
+    allow_short: true
+    description: "Symmetric resistance breakout (Long) and support breakdown (Short) with volume surge & EMA filter"
     params:
       lookback_bars: 20
       volume_ma_period: 20
       min_volume_ratio: 1.60
       ema_filter: 50
-      rsi_min: 52.0
-      rsi_max: 78.0
+      rsi_long_min: 52.0
+      rsi_long_max: 78.0
+      rsi_short_min: 22.0
+      rsi_short_max: 48.0
       atr_period: 14
       stop_atr_multiplier: 1.6
       target_atr_multiplier: 3.2
 
   momentum_trading:
-    version: "1.0.0"
+    version: "2.0.0"
     enabled: true
     timeframe: "1d"
-    description: "Rate-of-change momentum + MACD histogram expansion + VWAP/EMA20 persistence"
+    allow_short: true
+    description: "Symmetric positive/negative ROC momentum + MACD histogram expansion + EMA/VWAP persistence"
     params:
       roc_period: 14
       min_roc_pct: 0.05
       ema_short: 20
       ema_long: 50
-      rsi_min: 55.0
-      rsi_max: 75.0
+      rsi_long_min: 55.0
+      rsi_long_max: 75.0
+      rsi_short_min: 25.0
+      rsi_short_max: 45.0
       volume_ma_period: 20
       min_volume_ratio: 1.15
       atr_period: 14
@@ -73,19 +84,22 @@ strategies:
       target_atr_multiplier: 3.6
 
   btc_regime_altcoin:
-    version: "1.0.0"
+    version: "2.0.0"
     enabled: true
     timeframe: "4h"
-    description: "Trades fundamentally vetted altcoins only when BTC regime is BULLISH & alt shows relative strength vs BTC"
+    allow_short: true
+    description: "Altcoin Longs strictly when BTC regime is BULLISH & alt outperforms; Altcoin Shorts strictly when BTC regime is BEARISH & alt lags"
     params:
-      btc_symbol: "BTC/INR"
+      btc_symbol: "BTCUSDT"
       btc_ema_fast: 20
       btc_ema_slow: 50
       btc_ema_trend: 200
       rs_lookback_bars: 24
       min_relative_strength_pct: 0.015
-      alt_rsi_min: 48.0
-      alt_rsi_max: 70.0
+      alt_rsi_long_min: 48.0
+      alt_rsi_long_max: 72.0
+      alt_rsi_short_min: 28.0
+      alt_rsi_short_max: 52.0
       volume_ma_period: 20
       min_volume_ratio: 1.15
       atr_period: 14

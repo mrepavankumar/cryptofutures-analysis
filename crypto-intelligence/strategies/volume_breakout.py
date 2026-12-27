@@ -1,4 +1,4 @@
-"""Strategy 3: Volume-Confirmed Breakout (Causal Resistance Breakout + Volume Surge + Trend Filter)."""
+"""Strategy 3: Symmetric Volume-Confirmed Breakout (Long) & Breakdown (Short)."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from strategies.indicators import compute_all_indicators, compute_atr, compute_e
 
 
 class VolumeConfirmedBreakoutStrategy(BaseStrategy):
-    """Spot breakout strategy requiring causal resistance break, elevated volume, and EMA support."""
+    """Symmetric perpetual futures resistance breakout (LONG) and support breakdown (SHORT)."""
 
     name: str = "volume_confirmed_breakout"
     min_bars_required: int = 60
@@ -28,19 +28,16 @@ class VolumeConfirmedBreakoutStrategy(BaseStrategy):
         vol_ma_p = int(self.params.get("volume_ma_period", 20))
         min_vol_ratio = float(self.params.get("min_volume_ratio", 1.60))
         ema_filter_p = int(self.params.get("ema_filter", 50))
-        rsi_min = float(self.params.get("rsi_min", 52.0))
-        rsi_max = float(self.params.get("rsi_max", 78.0))
+        rsi_l_min = float(self.params.get("rsi_long_min", 52.0))
+        rsi_l_max = float(self.params.get("rsi_long_max", 78.0))
+        rsi_s_min = float(self.params.get("rsi_short_min", 22.0))
+        rsi_s_max = float(self.params.get("rsi_short_max", 48.0))
         atr_p = int(self.params.get("atr_period", 14))
         stop_mult = float(self.params.get("stop_atr_multiplier", 1.6))
         target_mult = float(self.params.get("target_atr_multiplier", 3.2))
 
-        if (
-            lookback == 20
-            and vol_ma_p == 20
-            and {"prior_high_n", "prior_low_n", "volume_ratio", "rsi_14", "ema_20", "ema_50", "atr_14"}.issubset(
-                df.columns
-            )
-        ):
+        req = {"prior_high_n", "prior_low_n", "volume_ratio", "rsi_14", "ema_20", "ema_50", "atr_14"}
+        if lookback == 20 and vol_ma_p == 20 and req.issubset(df.columns):
             data = df
         else:
             data = compute_all_indicators(df, breakout_lookback=lookback, volume_ma_period=vol_ma_p)
@@ -50,6 +47,7 @@ class VolumeConfirmedBreakoutStrategy(BaseStrategy):
 
         last = data.iloc[-1]
         close = float(last["close"])
+        open_p = float(last["open"])
         prior_high = float(last["prior_high_n"])
         prior_low = float(last["prior_low_n"])
         vol_ratio = float(last["volume_ratio"]) if pd.notna(last["volume_ratio"]) else 0.0
@@ -61,60 +59,106 @@ class VolumeConfirmedBreakoutStrategy(BaseStrategy):
         if any(pd.isna(v) for v in (prior_high, prior_low, ema_f, ema_20, rsi, atr)) or atr <= 0:
             return self._hold(symbol, "Indicator warm-up incomplete.")
 
-        # Breakdown / failed breakout exit
-        if close < ema_20 and (close < prior_low or (close < ema_f and vol_ratio >= 1.2)):
-            return StrategyOutput(
-                strategy_name=self.name,
-                strategy_version=self.version,
-                symbol=symbol,
-                timeframe=self.timeframe,
-                action=SignalAction.SELL,
-                entry_price=close,
-                confidence=0.67,
-                indicators_used=["CLOSE_BELOW_EMA_20", "BREAKDOWN_OR_EMA_LOSS"],
-                reasoning=f"Breakout invalidated: close ({close:.2f}) fell below EMA20 ({ema_20:.2f}) with weak structure.",
-            )
+        strong_vol = vol_ratio >= min_vol_ratio
 
-        broke_resistance = close > prior_high
-        strong_volume = vol_ratio >= min_vol_ratio
-        above_trend = close > ema_f
-        healthy_rsi = rsi_min <= rsi <= rsi_max
-        bullish_close = close > float(last["open"])
-
-        if broke_resistance and strong_volume and above_trend and healthy_rsi and bullish_close:
+        # 1. LONG Resistance Breakout
+        if close > prior_high and strong_vol and close > ema_f and (rsi_l_min <= rsi <= rsi_l_max) and close > open_p:
             stop_loss = min(prior_high - 0.5 * atr, close - stop_mult * atr)
             if stop_loss >= close:
                 stop_loss = close - stop_mult * atr
             target_price = close + (target_mult * atr)
-            risk_dist = close - stop_loss
-            rr = (target_price - close) / risk_dist if risk_dist > 0 else 0.0
+            rr = (target_price - close) / (close - stop_loss) if close > stop_loss else 0.0
             conf = min(0.88, 0.60 + min(0.20, (vol_ratio - min_vol_ratio) * 0.15))
-
             return StrategyOutput(
                 strategy_name=self.name,
                 strategy_version=self.version,
                 symbol=symbol,
                 timeframe=self.timeframe,
-                action=SignalAction.BUY,
-                entry_price=round(close, 4),
-                stop_loss=round(stop_loss, 4),
-                target_price=round(target_price, 4),
+                action=SignalAction.LONG,
+                entry_price=round(close, 6),
+                stop_loss=round(stop_loss, 6),
+                target_price=round(target_price, 6),
                 risk_reward=round(rr, 2),
                 confidence=round(conf, 3),
                 indicators_used=[
                     f"BREAKOUT_ABOVE_{lookback}BAR_HIGH",
                     "VOLUME_SURGE",
                     f"ABOVE_EMA_{ema_filter_p}",
-                    "RSI_MOMENTUM_ZONE",
+                    "RSI_BULL_MOMENTUM",
                 ],
                 reasoning=(
-                    f"Bullish breakout above {lookback}-bar resistance ({prior_high:.2f}) with "
-                    f"{vol_ratio:.2f}x relative volume, above EMA{ema_filter_p} ({ema_f:.2f}), RSI {rsi:.1f}."
+                    f"LONG breakout above {lookback}-bar high ({prior_high:.4f}) on {vol_ratio:.2f}x volume, "
+                    f"above EMA{ema_filter_p} ({ema_f:.4f}), RSI {rsi:.1f}."
                 ),
-                metadata={"resistance_broken": round(prior_high, 4), "vol_ratio": round(vol_ratio, 2)},
+                metadata={"resistance_broken": round(prior_high, 6), "vol_ratio": round(vol_ratio, 2)},
+            )
+
+        # 2. SHORT Support Breakdown
+        if (
+            self.allow_short
+            and close < prior_low
+            and strong_vol
+            and close < ema_f
+            and (rsi_s_min <= rsi <= rsi_s_max)
+            and close < open_p
+        ):
+            stop_loss = max(prior_low + 0.5 * atr, close + stop_mult * atr)
+            if stop_loss <= close:
+                stop_loss = close + stop_mult * atr
+            target_price = max(close - (target_mult * atr), close * 0.50)
+            rr = (close - target_price) / (stop_loss - close) if stop_loss > close else 0.0
+            conf = min(0.88, 0.60 + min(0.20, (vol_ratio - min_vol_ratio) * 0.15))
+            return StrategyOutput(
+                strategy_name=self.name,
+                strategy_version=self.version,
+                symbol=symbol,
+                timeframe=self.timeframe,
+                action=SignalAction.SHORT,
+                entry_price=round(close, 6),
+                stop_loss=round(stop_loss, 6),
+                target_price=round(target_price, 6),
+                risk_reward=round(rr, 2),
+                confidence=round(conf, 3),
+                indicators_used=[
+                    f"BREAKDOWN_BELOW_{lookback}BAR_LOW",
+                    "VOLUME_SURGE",
+                    f"BELOW_EMA_{ema_filter_p}",
+                    "RSI_BEAR_MOMENTUM",
+                ],
+                reasoning=(
+                    f"SHORT breakdown below {lookback}-bar support ({prior_low:.4f}) on {vol_ratio:.2f}x volume, "
+                    f"below EMA{ema_filter_p} ({ema_f:.4f}), RSI {rsi:.1f}."
+                ),
+                metadata={"support_broken": round(prior_low, 6), "vol_ratio": round(vol_ratio, 2)},
+            )
+
+        # 3. Failed breakout / breakdown exit signals
+        if close < ema_20 and close < ema_f and vol_ratio >= 1.2:
+            return StrategyOutput(
+                strategy_name=self.name,
+                strategy_version=self.version,
+                symbol=symbol,
+                timeframe=self.timeframe,
+                action=SignalAction.CLOSE_LONG,
+                entry_price=round(close, 6),
+                confidence=0.67,
+                indicators_used=["CLOSE_BELOW_EMA_20", "BELOW_TREND_EMA_WITH_VOLUME"],
+                reasoning=f"Close Long: close ({close:.4f}) broke below EMA20 and EMA{ema_filter_p} on elevated volume.",
+            )
+        if close > ema_20 and close > ema_f and vol_ratio >= 1.2:
+            return StrategyOutput(
+                strategy_name=self.name,
+                strategy_version=self.version,
+                symbol=symbol,
+                timeframe=self.timeframe,
+                action=SignalAction.CLOSE_SHORT,
+                entry_price=round(close, 6),
+                confidence=0.67,
+                indicators_used=["CLOSE_ABOVE_EMA_20", "ABOVE_TREND_EMA_WITH_VOLUME"],
+                reasoning=f"Close Short: close ({close:.4f}) reclaimed EMA20 and EMA{ema_filter_p} on elevated volume.",
             )
 
         return self._hold(
             symbol,
-            f"No volume breakout (close={close:.2f} vs res={prior_high:.2f}, vol={vol_ratio:.2f}x).",
+            f"No volume breakout/breakdown (close={close:.4f}, high={prior_high:.4f}, low={prior_low:.4f}, vol={vol_ratio:.2f}x).",
         )

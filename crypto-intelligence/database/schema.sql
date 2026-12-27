@@ -1,5 +1,5 @@
--- AI Crypto Intelligence & Autonomous Paper Trading System
--- SQLite Schema (WAL Mode, Foreign Keys Enabled, Deduplication Constraints)
+-- AI Crypto Futures Intelligence & Autonomous Paper Trading System
+-- Pure USDT-Margined Perpetual Futures SQLite Schema (WAL Mode, Foreign Keys Enabled)
 
 PRAGMA foreign_keys = ON;
 
@@ -10,7 +10,7 @@ CREATE TABLE IF NOT EXISTS system_state (
     updated_at TEXT NOT NULL
 );
 
--- 1. Market Prices
+-- 1. Market Prices (Perpetual Futures Tickers + Funding Rate + Open Interest)
 CREATE TABLE IF NOT EXISTS market_prices (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     symbol TEXT NOT NULL,
@@ -18,14 +18,19 @@ CREATE TABLE IF NOT EXISTS market_prices (
     source TEXT NOT NULL,
     is_fallback INTEGER NOT NULL DEFAULT 0,
     last_price REAL NOT NULL CHECK (last_price > 0),
+    mark_price REAL,
+    index_price REAL,
     bid_price REAL,
     ask_price REAL,
     open_24h REAL,
     high_24h REAL,
     low_24h REAL,
     base_volume_24h REAL NOT NULL DEFAULT 0.0,
-    quote_volume_24h REAL NOT NULL DEFAULT 0.0,
+    quote_volume_24h_usdt REAL NOT NULL DEFAULT 0.0,
     pct_change_24h REAL,
+    funding_rate_8h REAL,
+    next_funding_time TEXT,
+    open_interest_usdt REAL,
     data_timestamp TEXT NOT NULL,
     fetched_at TEXT NOT NULL,
     UNIQUE(symbol, exchange, data_timestamp)
@@ -33,7 +38,7 @@ CREATE TABLE IF NOT EXISTS market_prices (
 CREATE INDEX IF NOT EXISTS idx_market_prices_symbol_ts
     ON market_prices(symbol, data_timestamp DESC);
 
--- 2. Historical Candles (OHLCV)
+-- 2. Historical Candles (OHLCV in USDT)
 CREATE TABLE IF NOT EXISTS historical_candles (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     symbol TEXT NOT NULL,
@@ -46,6 +51,7 @@ CREATE TABLE IF NOT EXISTS historical_candles (
     low REAL NOT NULL CHECK (low > 0),
     close REAL NOT NULL CHECK (close > 0),
     volume REAL NOT NULL CHECK (volume >= 0),
+    quote_volume_usdt REAL,
     UNIQUE(symbol, exchange, timeframe, open_time)
 );
 CREATE INDEX IF NOT EXISTS idx_candles_lookup
@@ -111,7 +117,7 @@ CREATE TABLE IF NOT EXISTS strategy_configs (
     UNIQUE(strategy_name, version)
 );
 
--- 6. Trading Signals (strictly distinguishes RESEARCH_OPINION vs EXECUTABLE_PAPER_SIGNAL)
+-- 6. Trading Signals (RESEARCH_OPINION vs EXECUTABLE_PAPER_SIGNAL)
 CREATE TABLE IF NOT EXISTS trading_signals (
     signal_id TEXT PRIMARY KEY,
     signal_hash TEXT NOT NULL UNIQUE,
@@ -125,6 +131,8 @@ CREATE TABLE IF NOT EXISTS trading_signals (
     stop_loss REAL,
     target_price REAL,
     risk_reward REAL,
+    requested_leverage REAL NOT NULL DEFAULT 1.0,
+    order_type TEXT NOT NULL DEFAULT 'MARKET',
     confidence REAL NOT NULL,
     indicators_used_json TEXT NOT NULL DEFAULT '[]',
     reasoning TEXT NOT NULL,
@@ -133,46 +141,76 @@ CREATE TABLE IF NOT EXISTS trading_signals (
 CREATE INDEX IF NOT EXISTS idx_signals_created
     ON trading_signals(created_at DESC);
 
--- 7. Open Positions (Active Virtual Spot Positions)
+-- 7. Open Positions (Active Isolated-Margin USDT Perpetual Positions)
 CREATE TABLE IF NOT EXISTS open_positions (
     position_id TEXT PRIMARY KEY,
     trade_id TEXT NOT NULL UNIQUE,
-    symbol TEXT NOT NULL,
+    symbol TEXT NOT NULL UNIQUE,
     strategy_name TEXT NOT NULL,
-    side TEXT NOT NULL DEFAULT 'BUY',
+    position_side TEXT NOT NULL,
+    margin_mode TEXT NOT NULL DEFAULT 'ISOLATED',
+    leverage REAL NOT NULL CHECK (leverage >= 1.0 AND leverage <= 2.0),
     entry_timestamp TEXT NOT NULL,
     entry_price REAL NOT NULL CHECK (entry_price > 0),
     quantity REAL NOT NULL CHECK (quantity > 0),
-    notional_inr REAL NOT NULL CHECK (notional_inr > 0),
+    notional_usdt REAL NOT NULL CHECK (notional_usdt > 0),
+    margin_used_usdt REAL NOT NULL CHECK (margin_used_usdt > 0),
+    liquidation_price REAL NOT NULL CHECK (liquidation_price > 0),
     stop_loss REAL NOT NULL CHECK (stop_loss > 0),
     target_price REAL NOT NULL CHECK (target_price > 0),
     current_price REAL NOT NULL CHECK (current_price > 0),
-    unrealized_pnl_inr REAL NOT NULL DEFAULT 0.0,
-    entry_fees_inr REAL NOT NULL DEFAULT 0.0,
-    entry_slippage_inr REAL NOT NULL DEFAULT 0.0,
+    unrealized_pnl_usdt REAL NOT NULL DEFAULT 0.0,
+    entry_fees_usdt REAL NOT NULL DEFAULT 0.0,
+    entry_slippage_usdt REAL NOT NULL DEFAULT 0.0,
+    accrued_funding_usdt REAL NOT NULL DEFAULT 0.0,
+    last_funding_applied_at TEXT,
     entry_reasoning TEXT NOT NULL DEFAULT '',
     status TEXT NOT NULL DEFAULT 'OPEN'
 );
 
--- 8. Closed Positions (Complete Trade History)
+-- 7b. Pending Simulated Limit Orders
+CREATE TABLE IF NOT EXISTS pending_orders (
+    order_id TEXT PRIMARY KEY,
+    client_order_id TEXT NOT NULL UNIQUE,
+    signal_hash TEXT NOT NULL UNIQUE,
+    symbol TEXT NOT NULL,
+    strategy_name TEXT NOT NULL,
+    position_side TEXT NOT NULL,
+    order_type TEXT NOT NULL DEFAULT 'LIMIT',
+    limit_price REAL NOT NULL CHECK (limit_price > 0),
+    quantity REAL NOT NULL CHECK (quantity > 0),
+    leverage REAL NOT NULL CHECK (leverage >= 1.0 AND leverage <= 2.0),
+    reserved_margin_usdt REAL NOT NULL CHECK (reserved_margin_usdt > 0),
+    stop_loss REAL NOT NULL CHECK (stop_loss > 0),
+    target_price REAL NOT NULL CHECK (target_price > 0),
+    entry_reasoning TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'PENDING',
+    created_at TEXT NOT NULL,
+    expires_at TEXT
+);
+
+-- 8. Closed Positions (Complete Futures Trade History in USDT)
 CREATE TABLE IF NOT EXISTS closed_positions (
     trade_id TEXT PRIMARY KEY,
     symbol TEXT NOT NULL,
     strategy_name TEXT NOT NULL,
-    side TEXT NOT NULL DEFAULT 'BUY',
+    position_side TEXT NOT NULL,
+    leverage REAL NOT NULL DEFAULT 1.0,
     entry_timestamp TEXT NOT NULL,
     entry_price REAL NOT NULL CHECK (entry_price > 0),
     quantity REAL NOT NULL CHECK (quantity > 0),
+    notional_usdt REAL NOT NULL CHECK (notional_usdt > 0),
+    margin_used_usdt REAL NOT NULL CHECK (margin_used_usdt > 0),
     stop_loss REAL NOT NULL CHECK (stop_loss > 0),
     target_price REAL NOT NULL CHECK (target_price > 0),
     exit_timestamp TEXT NOT NULL,
     exit_price REAL NOT NULL CHECK (exit_price > 0),
-    gross_pnl_inr REAL NOT NULL,
-    fees_inr REAL NOT NULL CHECK (fees_inr >= 0),
-    slippage_inr REAL NOT NULL CHECK (slippage_inr >= 0),
-    estimated_tds_memo_inr REAL NOT NULL DEFAULT 0.0,
-    net_pnl_inr REAL NOT NULL,
-    return_pct REAL NOT NULL,
+    gross_pnl_usdt REAL NOT NULL,
+    fees_usdt REAL NOT NULL CHECK (fees_usdt >= 0),
+    slippage_usdt REAL NOT NULL CHECK (slippage_usdt >= 0),
+    funding_pnl_usdt REAL NOT NULL DEFAULT 0.0,
+    net_pnl_usdt REAL NOT NULL,
+    return_on_margin_pct REAL NOT NULL,
     trade_status TEXT NOT NULL,
     entry_reasoning TEXT NOT NULL,
     exit_reasoning TEXT NOT NULL
@@ -192,11 +230,13 @@ CREATE TABLE IF NOT EXISTS trade_execution_logs (
     strategy_name TEXT NOT NULL,
     order_type TEXT NOT NULL,
     side TEXT NOT NULL,
+    position_side TEXT NOT NULL,
     requested_price REAL NOT NULL,
     executed_price REAL,
     quantity REAL NOT NULL,
-    fee_inr REAL NOT NULL DEFAULT 0.0,
-    slippage_inr REAL NOT NULL DEFAULT 0.0,
+    leverage REAL NOT NULL DEFAULT 1.0,
+    fee_usdt REAL NOT NULL DEFAULT 0.0,
+    slippage_usdt REAL NOT NULL DEFAULT 0.0,
     status TEXT NOT NULL,
     rejection_reason TEXT,
     executed_at TEXT NOT NULL
@@ -204,16 +244,17 @@ CREATE TABLE IF NOT EXISTS trade_execution_logs (
 CREATE INDEX IF NOT EXISTS idx_exec_logs_signal_hash
     ON trade_execution_logs(signal_hash);
 
--- 10. Portfolio Snapshots
+-- 10. Portfolio Snapshots (Pure USDT Futures Wallet)
 CREATE TABLE IF NOT EXISTS portfolio_snapshots (
     snapshot_id TEXT PRIMARY KEY,
     timestamp TEXT NOT NULL,
-    starting_capital_inr REAL NOT NULL,
-    cash_balance_inr REAL NOT NULL,
-    positions_value_inr REAL NOT NULL,
-    total_equity_inr REAL NOT NULL,
-    realized_pnl_inr REAL NOT NULL,
-    unrealized_pnl_inr REAL NOT NULL,
+    starting_capital_usdt REAL NOT NULL,
+    available_balance_usdt REAL NOT NULL,
+    margin_locked_usdt REAL NOT NULL,
+    total_equity_usdt REAL NOT NULL,
+    realized_pnl_usdt REAL NOT NULL,
+    unrealized_pnl_usdt REAL NOT NULL,
+    cumulative_funding_usdt REAL NOT NULL DEFAULT 0.0,
     drawdown_pct REAL NOT NULL DEFAULT 0.0,
     open_positions_count INTEGER NOT NULL DEFAULT 0,
     kill_switch_active INTEGER NOT NULL DEFAULT 0,
@@ -237,9 +278,9 @@ CREATE TABLE IF NOT EXISTS weekly_reports (
     iso_week TEXT PRIMARY KEY,
     start_date TEXT NOT NULL,
     end_date TEXT NOT NULL,
-    starting_balance_inr REAL NOT NULL,
-    ending_balance_inr REAL NOT NULL,
-    total_pnl_inr REAL NOT NULL,
+    starting_balance_usdt REAL NOT NULL,
+    ending_balance_usdt REAL NOT NULL,
+    total_pnl_usdt REAL NOT NULL,
     profitable_trades INTEGER NOT NULL DEFAULT 0,
     losing_trades INTEGER NOT NULL DEFAULT 0,
     best_strategy TEXT,

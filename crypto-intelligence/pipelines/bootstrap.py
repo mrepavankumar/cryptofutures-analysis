@@ -1,4 +1,4 @@
-"""CLI helper to bootstrap/verify configuration and initialize the SQLite database."""
+"""CLI helper to bootstrap/verify configuration and initialize the USDT Futures SQLite database."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from database.repositories import TradingRepository
 
 
 def bootstrap_platform() -> dict[str, object]:
-    """Validate configuration, initialize SQLite tables, seed strategy configs & opening balance."""
+    """Validate configuration, initialize SQLite tables, seed strategy configs & $100 USDT balance."""
     config = load_config()
     logger = setup_logging(
         log_dir=config.resolve_path(config.storage.logs_dir),
@@ -24,7 +24,6 @@ def bootstrap_platform() -> dict[str, object]:
     db.initialize()
     repo = TradingRepository(db)
 
-    # Seed configured strategies into strategy_configs table
     for name, defn in config.strategies.items():
         repo.save_strategy_config(
             config_id=f"{name}:{defn.version}",
@@ -36,18 +35,18 @@ def bootstrap_platform() -> dict[str, object]:
             parameters=defn.params,
         )
 
-    # Seed initial ₹5,000 portfolio snapshot if none exists yet
     if repo.get_latest_portfolio_snapshot() is None:
-        starting_cap = config.portfolio.starting_capital_inr
+        starting_cap = config.portfolio.starting_capital_usdt
         repo.save_portfolio_snapshot(
             PortfolioSnapshot(
                 snapshot_id=f"init-{uuid.uuid4().hex[:12]}",
-                starting_capital_inr=starting_cap,
-                cash_balance_inr=starting_cap,
-                positions_value_inr=0.0,
-                total_equity_inr=starting_cap,
-                realized_pnl_inr=0.0,
-                unrealized_pnl_inr=0.0,
+                starting_capital_usdt=starting_cap,
+                available_balance_usdt=starting_cap,
+                margin_locked_usdt=0.0,
+                total_equity_usdt=starting_cap,
+                realized_pnl_usdt=0.0,
+                unrealized_pnl_usdt=0.0,
+                cumulative_funding_usdt=0.0,
                 drawdown_pct=0.0,
                 open_positions_count=0,
                 kill_switch_active=False,
@@ -56,16 +55,18 @@ def bootstrap_platform() -> dict[str, object]:
 
     tables = db.list_tables()
     logger.info(
-        "Platform bootstrapped | mode=%s | capital_inr=%.2f | strategies=%d | tables=%d | coinswitch_keys=%s",
+        "Platform bootstrapped | instrument=%s | mode=%s | capital=%.2f USDT | strategies=%d | tables=%d | coinswitch_keys=%s",
+        config.app.instrument_type,
         config.app.trading_mode,
-        config.portfolio.starting_capital_inr,
+        config.portfolio.starting_capital_usdt,
         len(config.strategies),
         len(tables),
         config.has_coinswitch_credentials,
     )
     return {
+        "instrument_type": config.app.instrument_type,
         "trading_mode": config.app.trading_mode,
-        "starting_capital_inr": config.portfolio.starting_capital_inr,
+        "starting_capital_usdt": config.portfolio.starting_capital_usdt,
         "strategies_loaded": list(config.strategies.keys()),
         "tables": tables,
         "sqlite_path": str(config.sqlite_path),

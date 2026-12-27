@@ -1,7 +1,6 @@
-"""Canonical Pydantic data schemas for the AI Crypto Intelligence platform.
+"""Canonical Pydantic data schemas for the AI Crypto Futures Intelligence platform.
 
-Every agent, data provider, risk check, paper trade, and database repository
-communicates via these strictly typed, validated models.
+Pure USDT-Margined Perpetual Futures models (PAPER_ONLY).
 """
 
 from __future__ import annotations
@@ -25,9 +24,16 @@ class MarketRegime(StrEnum):
     UNKNOWN = "UNKNOWN"
 
 
+class PositionSide(StrEnum):
+    LONG = "LONG"
+    SHORT = "SHORT"
+
+
 class SignalAction(StrEnum):
-    BUY = "BUY"
-    SELL = "SELL"
+    LONG = "LONG"
+    SHORT = "SHORT"
+    CLOSE_LONG = "CLOSE_LONG"
+    CLOSE_SHORT = "CLOSE_SHORT"
     HOLD = "HOLD"
     NO_TRADE = "NO_TRADE"
 
@@ -47,6 +53,7 @@ class OrderType(StrEnum):
     LIMIT = "LIMIT"
     STOP_LOSS = "STOP_LOSS"
     TAKE_PROFIT = "TAKE_PROFIT"
+    LIQUIDATION = "LIQUIDATION"
 
 
 class TradeStatus(StrEnum):
@@ -54,6 +61,7 @@ class TradeStatus(StrEnum):
     CLOSED_TP = "CLOSED_TP"
     CLOSED_SL = "CLOSED_SL"
     CLOSED_SIGNAL = "CLOSED_SIGNAL"
+    CLOSED_LIQUIDATION = "CLOSED_LIQUIDATION"
     CLOSED_MANUAL = "CLOSED_MANUAL"
     REJECTED = "REJECTED"
     CANCELLED = "CANCELLED"
@@ -83,34 +91,41 @@ class ValidationDecision(StrEnum):
 
 
 # ---------------------------------------------------------------------------
-# 1. Market Data Models
+# 1. Market Data Models (Pure USDT Perpetual Futures)
 # ---------------------------------------------------------------------------
 
 
 class MarketPrice(BaseModel):
-    """Real-time or snapshot spot market ticker with explicit provenance."""
+    """Perpetual futures market ticker in USDT with funding rate and provenance."""
 
     model_config = ConfigDict(frozen=True)
 
-    symbol: str = Field(..., min_length=3, description="Pair in BASE/QUOTE format, e.g. BTC/INR")
-    exchange: str = Field(..., description="Exchange identifier, e.g. coinswitchx, binance_public")
+    symbol: str = Field(..., min_length=4, description="Perpetual contract symbol, e.g. BTCUSDT")
+    exchange: str = Field(..., description="Exchange venue, e.g. EXCHANGE_2, binance_futures_public")
     source: str = Field(..., description="Provider identifier for transparency")
     is_fallback: bool = Field(default=False)
     last_price: float = Field(..., gt=0)
+    mark_price: float | None = Field(default=None, gt=0)
+    index_price: float | None = Field(default=None, gt=0)
     bid_price: float | None = Field(default=None, gt=0)
     ask_price: float | None = Field(default=None, gt=0)
     open_24h: float | None = Field(default=None, gt=0)
     high_24h: float | None = Field(default=None, gt=0)
     low_24h: float | None = Field(default=None, gt=0)
     base_volume_24h: float = Field(default=0.0, ge=0)
-    quote_volume_24h: float = Field(default=0.0, ge=0)
+    quote_volume_24h_usdt: float = Field(default=0.0, ge=0)
     pct_change_24h: float | None = Field(default=None)
+    funding_rate_8h: float | None = Field(
+        default=None, description="Per-8h funding rate as decimal (e.g. 0.0001 = 0.01%)"
+    )
+    next_funding_time: datetime | None = Field(default=None)
+    open_interest_usdt: float | None = Field(default=None, ge=0)
     data_timestamp: datetime = Field(..., description="Exchange/source timestamp (UTC)")
     fetched_at: datetime = Field(default_factory=utc_now)
 
 
 class Candle(BaseModel):
-    """Single OHLCV candle bar."""
+    """Single OHLCV candle bar in USDT."""
 
     model_config = ConfigDict(frozen=True)
 
@@ -124,6 +139,7 @@ class Candle(BaseModel):
     low: float = Field(..., gt=0)
     close: float = Field(..., gt=0)
     volume: float = Field(..., ge=0)
+    quote_volume_usdt: float | None = Field(default=None, ge=0)
 
     @model_validator(mode="after")
     def validate_ohlc_bounds(self) -> Candle:
@@ -135,16 +151,24 @@ class Candle(BaseModel):
 
 
 class SymbolTradeRules(BaseModel):
-    """Exchange trading constraints retrieved from CoinSwitch /tradeInfo."""
+    """Perpetual contract trading constraints from CoinSwitch /instrument_info or fallback."""
 
     model_config = ConfigDict(frozen=True)
 
     symbol: str
     exchange: str
-    min_order_quote: float = Field(..., gt=0, description="Minimum order value in quote asset (e.g. ₹150)")
-    max_order_quote: float | None = Field(default=None, gt=0)
-    base_precision: int = Field(default=6, ge=0)
-    quote_precision: int = Field(default=2, ge=0)
+    min_notional_usdt: float = Field(default=5.0, gt=0, description="Minimum order notional in USDT")
+    max_notional_usdt: float | None = Field(default=None, gt=0)
+    min_qty: float = Field(default=0.0001, gt=0)
+    step_size: float = Field(default=0.0001, gt=0)
+    tick_size: float = Field(default=0.01, gt=0)
+    base_precision: int = Field(default=4, ge=0)
+    quote_precision: int = Field(default=4, ge=0)
+    min_leverage: float = Field(default=1.0, ge=1.0)
+    max_leverage: float = Field(default=20.0, ge=1.0)
+    maker_fee_pct: float = Field(default=0.0002, ge=0.0)
+    taker_fee_pct: float = Field(default=0.0005, ge=0.0)
+    maintenance_margin_rate: float = Field(default=0.005, gt=0.0, lt=0.5)
     active: bool = True
 
 
@@ -196,7 +220,7 @@ class NewsItem(BaseModel):
     """Verified news or sentiment item with mandatory source and timestamp."""
 
     news_id: str
-    coin: str | None = Field(default=None, description="Coin symbol or 'MARKET' for macro news")
+    coin: str | None = Field(default=None, description="Coin base ticker or 'MARKET' for macro news")
     headline: str = Field(..., min_length=5)
     source_name: str = Field(..., min_length=1)
     source_url: str = Field(..., min_length=8)
@@ -214,15 +238,15 @@ class NewsItem(BaseModel):
 
 
 # ---------------------------------------------------------------------------
-# 3. Signals, Risk, Paper Execution & Trades
+# 3. Signals, Risk, Paper Execution & Futures Positions (Pure USDT)
 # ---------------------------------------------------------------------------
 
 
 class TradingSignal(BaseModel):
-    """Signal produced by Agent 3 / Agent 5 and classified by Agent 9."""
+    """Symmetric Long/Short Perpetual Futures signal with multi-indicator enforcement."""
 
     signal_id: str
-    signal_hash: str = Field(..., description="Deterministic idempotency hash preventing duplicates")
+    signal_hash: str = Field(..., description="Deterministic idempotency hash preventing duplicate orders")
     run_id: str
     symbol: str
     strategy_name: str
@@ -233,83 +257,130 @@ class TradingSignal(BaseModel):
     stop_loss: float | None = Field(default=None, gt=0)
     target_price: float | None = Field(default=None, gt=0)
     risk_reward: float | None = Field(default=None, ge=0)
+    requested_leverage: float = Field(default=1.0, ge=1.0, le=2.0)
+    order_type: OrderType = OrderType.MARKET
     confidence: float = Field(..., ge=0.0, le=1.0)
     indicators_used: list[str] = Field(default_factory=list)
     reasoning: str = Field(..., min_length=5)
     created_at: datetime = Field(default_factory=utc_now)
 
     @model_validator(mode="after")
-    def enforce_multi_indicator_rule(self) -> TradingSignal:
-        if self.action in (SignalAction.BUY, SignalAction.SELL) and len(self.indicators_used) < 2:
-            raise ValueError("BUY/SELL signals must be confirmed by at least 2 independent indicators/factors.")
-        if self.action == SignalAction.BUY and self.entry_price and self.stop_loss:
-            if self.stop_loss >= self.entry_price:
-                raise ValueError("For Spot BUY signals, stop_loss must be strictly below entry_price.")
-        if self.action == SignalAction.BUY and self.entry_price and self.target_price:
-            if self.target_price <= self.entry_price:
-                raise ValueError("For Spot BUY signals, target_price must be strictly above entry_price.")
+    def enforce_multi_indicator_and_direction_bounds(self) -> TradingSignal:
+        active_actions = (
+            SignalAction.LONG,
+            SignalAction.SHORT,
+            SignalAction.CLOSE_LONG,
+            SignalAction.CLOSE_SHORT,
+        )
+        if self.action in active_actions and len(self.indicators_used) < 2:
+            raise ValueError("Entry/exit signals must be confirmed by at least 2 independent indicators/factors.")
+        if self.action == SignalAction.LONG and self.entry_price:
+            if self.stop_loss is not None and self.stop_loss >= self.entry_price:
+                raise ValueError("For LONG signals, stop_loss must be strictly below entry_price.")
+            if self.target_price is not None and self.target_price <= self.entry_price:
+                raise ValueError("For LONG signals, target_price must be strictly above entry_price.")
+        if self.action == SignalAction.SHORT and self.entry_price:
+            if self.stop_loss is not None and self.stop_loss <= self.entry_price:
+                raise ValueError("For SHORT signals, stop_loss must be strictly above entry_price.")
+            if self.target_price is not None and self.target_price >= self.entry_price:
+                raise ValueError("For SHORT signals, target_price must be strictly below entry_price.")
         return self
 
 
 class RiskAssessment(BaseModel):
-    """Output of Agent 6 (Risk Management) approving or rejecting a trade."""
+    """Output of Agent 6 (Risk Management) approving or rejecting a futures trade."""
 
     approved: bool
     signal_id: str
     symbol: str
     strategy_name: str
+    position_side: PositionSide | None = None
+    approved_leverage: float = Field(default=1.0, ge=1.0, le=2.0)
     recommended_quantity: float = Field(default=0.0, ge=0)
-    recommended_notional_inr: float = Field(default=0.0, ge=0)
-    estimated_risk_inr: float = Field(default=0.0, ge=0)
-    estimated_fees_inr: float = Field(default=0.0, ge=0)
-    estimated_slippage_inr: float = Field(default=0.0, ge=0)
+    recommended_notional_usdt: float = Field(default=0.0, ge=0)
+    required_margin_usdt: float = Field(default=0.0, ge=0)
+    estimated_liquidation_price: float | None = Field(default=None, gt=0)
+    estimated_risk_usdt: float = Field(default=0.0, ge=0)
+    estimated_fees_usdt: float = Field(default=0.0, ge=0)
+    estimated_slippage_usdt: float = Field(default=0.0, ge=0)
     kill_switch_triggered: bool = False
     rejection_reasons: list[str] = Field(default_factory=list)
     checked_at: datetime = Field(default_factory=utc_now)
 
 
+class PendingOrder(BaseModel):
+    """Resting simulated Limit order awaiting price touch in the paper engine."""
+
+    order_id: str
+    client_order_id: str
+    signal_hash: str
+    symbol: str
+    strategy_name: str
+    position_side: PositionSide
+    order_type: OrderType = OrderType.LIMIT
+    limit_price: float = Field(..., gt=0)
+    quantity: float = Field(..., gt=0)
+    leverage: float = Field(default=1.0, ge=1.0, le=2.0)
+    reserved_margin_usdt: float = Field(..., gt=0)
+    stop_loss: float = Field(..., gt=0)
+    target_price: float = Field(..., gt=0)
+    entry_reasoning: str = ""
+    status: str = Field(default="PENDING", pattern=r"^(PENDING|FILLED|CANCELLED|EXPIRED)$")
+    created_at: datetime = Field(default_factory=utc_now)
+    expires_at: datetime | None = None
+
+
 class OpenPosition(BaseModel):
-    """Active virtual spot position held in the paper-trading engine."""
+    """Active isolated-margin virtual USDT perpetual futures position."""
 
     position_id: str
     trade_id: str
     symbol: str
     strategy_name: str
-    side: OrderSide = OrderSide.BUY
+    position_side: PositionSide
+    margin_mode: str = "ISOLATED"
+    leverage: float = Field(default=1.0, ge=1.0, le=2.0)
     entry_timestamp: datetime
     entry_price: float = Field(..., gt=0)
     quantity: float = Field(..., gt=0)
-    notional_inr: float = Field(..., gt=0)
+    notional_usdt: float = Field(..., gt=0)
+    margin_used_usdt: float = Field(..., gt=0)
+    liquidation_price: float = Field(..., gt=0)
     stop_loss: float = Field(..., gt=0)
     target_price: float = Field(..., gt=0)
     current_price: float = Field(..., gt=0)
-    unrealized_pnl_inr: float = 0.0
-    entry_fees_inr: float = Field(default=0.0, ge=0)
-    entry_slippage_inr: float = Field(default=0.0, ge=0)
+    unrealized_pnl_usdt: float = 0.0
+    entry_fees_usdt: float = Field(default=0.0, ge=0)
+    entry_slippage_usdt: float = Field(default=0.0, ge=0)
+    accrued_funding_usdt: float = 0.0
+    last_funding_applied_at: datetime | None = None
     entry_reasoning: str = ""
     status: TradeStatus = TradeStatus.OPEN
 
 
 class ClosedTrade(BaseModel):
-    """Completed virtual spot trade matching every required Section 5 field."""
+    """Completed virtual USDT perpetual futures trade with full cost attribution."""
 
     trade_id: str
     symbol: str
     strategy_name: str
-    side: OrderSide = OrderSide.BUY
+    position_side: PositionSide
+    leverage: float = Field(default=1.0, ge=1.0, le=2.0)
     entry_timestamp: datetime
     entry_price: float = Field(..., gt=0)
     quantity: float = Field(..., gt=0)
+    notional_usdt: float = Field(..., gt=0)
+    margin_used_usdt: float = Field(..., gt=0)
     stop_loss: float = Field(..., gt=0)
     target_price: float = Field(..., gt=0)
     exit_timestamp: datetime
     exit_price: float = Field(..., gt=0)
-    gross_pnl_inr: float
-    fees_inr: float = Field(..., ge=0)
-    slippage_inr: float = Field(..., ge=0)
-    estimated_tds_memo_inr: float = Field(default=0.0, ge=0)
-    net_pnl_inr: float
-    return_pct: float
+    gross_pnl_usdt: float
+    fees_usdt: float = Field(..., ge=0)
+    slippage_usdt: float = Field(..., ge=0)
+    funding_pnl_usdt: float = 0.0
+    net_pnl_usdt: float
+    return_on_margin_pct: float
     trade_status: TradeStatus
     entry_reasoning: str
     exit_reasoning: str
@@ -323,7 +394,7 @@ class ClosedTrade(BaseModel):
 
 
 class TradeExecutionLog(BaseModel):
-    """Audit trail entry for every simulated order attempt."""
+    """Audit trail entry for every simulated futures order attempt."""
 
     log_id: str
     client_order_id: str
@@ -333,27 +404,30 @@ class TradeExecutionLog(BaseModel):
     strategy_name: str
     order_type: OrderType
     side: OrderSide
+    position_side: PositionSide
     requested_price: float = Field(..., gt=0)
     executed_price: float | None = Field(default=None, gt=0)
     quantity: float = Field(..., ge=0)
-    fee_inr: float = Field(default=0.0, ge=0)
-    slippage_inr: float = Field(default=0.0, ge=0)
-    status: str = Field(..., description="FILLED | REJECTED | DUPLICATE_BLOCKED | CANCELLED")
+    leverage: float = Field(default=1.0, ge=1.0, le=2.0)
+    fee_usdt: float = Field(default=0.0, ge=0)
+    slippage_usdt: float = Field(default=0.0, ge=0)
+    status: str = Field(..., description="FILLED | PENDING | REJECTED | DUPLICATE_BLOCKED | CANCELLED")
     rejection_reason: str | None = None
     executed_at: datetime = Field(default_factory=utc_now)
 
 
 class PortfolioSnapshot(BaseModel):
-    """Point-in-time virtual portfolio state for equity curve and drawdown tracking."""
+    """Point-in-time virtual USDT futures wallet snapshot."""
 
     snapshot_id: str
     timestamp: datetime = Field(default_factory=utc_now)
-    starting_capital_inr: float = Field(default=5000.0, gt=0)
-    cash_balance_inr: float = Field(..., ge=0)
-    positions_value_inr: float = Field(default=0.0, ge=0)
-    total_equity_inr: float = Field(..., ge=0)
-    realized_pnl_inr: float = 0.0
-    unrealized_pnl_inr: float = 0.0
+    starting_capital_usdt: float = Field(default=100.0, gt=0)
+    available_balance_usdt: float = Field(..., ge=0)
+    margin_locked_usdt: float = Field(default=0.0, ge=0)
+    total_equity_usdt: float = Field(..., ge=0)
+    realized_pnl_usdt: float = 0.0
+    unrealized_pnl_usdt: float = 0.0
+    cumulative_funding_usdt: float = 0.0
     drawdown_pct: float = Field(default=0.0, ge=0.0)
     open_positions_count: int = Field(default=0, ge=0)
     kill_switch_active: bool = False
@@ -394,26 +468,29 @@ class AgentMessage(BaseModel):
 
 
 class StrategyMetrics(BaseModel):
-    """Standardized performance summary for backtests, walk-forward, and paper audits."""
+    """Standardized net-of-costs USDT performance summary for backtests, WF, and paper audits."""
 
     strategy_name: str
-    strategy_version: str = "1.0.0"
+    strategy_version: str = "2.0.0"
     period_label: str = "FULL"
     total_trades: int = Field(default=0, ge=0)
     winning_trades: int = Field(default=0, ge=0)
     losing_trades: int = Field(default=0, ge=0)
+    long_trades: int = Field(default=0, ge=0)
+    short_trades: int = Field(default=0, ge=0)
     win_rate_pct: float = Field(default=0.0, ge=0.0, le=100.0)
     profit_factor: float = Field(default=0.0, ge=0.0)
-    avg_win_inr: float = 0.0
-    avg_loss_inr: float = 0.0
-    expectancy_inr: float = 0.0
+    avg_win_usdt: float = 0.0
+    avg_loss_usdt: float = 0.0
+    expectancy_usdt: float = 0.0
     avg_risk_reward: float = 0.0
     max_drawdown_pct: float = Field(default=0.0, ge=0.0)
     max_losing_streak: int = Field(default=0, ge=0)
-    gross_pnl_inr: float = 0.0
-    total_fees_inr: float = Field(default=0.0, ge=0.0)
-    total_slippage_inr: float = Field(default=0.0, ge=0.0)
-    net_pnl_inr: float = 0.0
+    gross_pnl_usdt: float = 0.0
+    total_fees_usdt: float = Field(default=0.0, ge=0.0)
+    total_slippage_usdt: float = Field(default=0.0, ge=0.0)
+    total_funding_pnl_usdt: float = 0.0
+    net_pnl_usdt: float = 0.0
     net_return_pct: float = 0.0
     validation_decision: ValidationDecision = ValidationDecision.NEEDS_MORE_TESTING
 
@@ -430,14 +507,14 @@ class DailyReportRecord(BaseModel):
 
 
 class WeeklyReportRecord(BaseModel):
-    """Metadata record for weekly independent audit reports."""
+    """Metadata record for weekly independent audit reports in USDT."""
 
     iso_week: str = Field(..., pattern=r"^\d{4}-W\d{2}$")
     start_date: str
     end_date: str
-    starting_balance_inr: float
-    ending_balance_inr: float
-    total_pnl_inr: float
+    starting_balance_usdt: float
+    ending_balance_usdt: float
+    total_pnl_usdt: float
     profitable_trades: int = Field(default=0, ge=0)
     losing_trades: int = Field(default=0, ge=0)
     best_strategy: str | None = None

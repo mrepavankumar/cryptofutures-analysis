@@ -1,20 +1,22 @@
-# CoinSwitch PRO Spot API Setup & Data Provider Reference
+# CoinSwitch PRO Futures v2 API Setup & Data Provider Reference
 
-> **Safety Notice:** This platform integrates **read-only Spot v2 Market Data endpoints only**. No order-placement (`POST /trade/api/v2/order`), order-cancellation, futures, or HFT write endpoints are implemented. All trades execute strictly inside the internal paper-trading engine (`TRADING_MODE=PAPER_ONLY`).
+> **Safety Notice:** This platform integrates **read-only Futures v2 Market Data endpoints only (`EXCHANGE_2`)**. No order-placement (`POST /trade/api/v2/futures/order`), order-cancellation, leverage-modification, or margin-transfer endpoints are implemented. All trades execute strictly inside the internal paper-trading engine (`TRADING_MODE=PAPER_ONLY`).
 
 ---
 
 ## 1. Generating CoinSwitch PRO API Keys
 
-Official documentation: [https://api-trading.coinswitch.co/](https://api-trading.coinswitch.co/)
+- **CoinSwitch PRO Login:** https://coinswitch.co/pro/
+- **API Trading Page:** https://coinswitch.co/pro/api-trading
+- **Official Docs:** https://api-trading.coinswitch.co/get-started/generate-api-keys
 
 1. Sign in to your **CoinSwitch PRO** account.
 2. Navigate to **Profile → API Trading**.
-3. Click **Generate API Key** (complete the OTP verification sent to your registered mobile/email).
-4. Copy **both keys immediately**:
-   - **API Key** (`COINSWITCH_API_KEY`): Hex-encoded **Ed25519 public key**.
-   - **Secret Key** (`COINSWITCH_SECRET_KEY`): Hex-encoded **Ed25519 private key** (shown only once — never share it, never commit it to GitHub).
-5. **Important CoinSwitch Limit:** Only **one active API key pair** is allowed per CoinSwitch account at a time. Generating a new key pair immediately invalidates the previous pair.
+3. Click **Generate API Key** and complete OTP verification.
+4. Copy **both hex keys immediately**:
+   - **`COINSWITCH_API_KEY`**: Hex-encoded **Ed25519 public key** (64 hex characters).
+   - **`COINSWITCH_SECRET_KEY`**: Hex-encoded **Ed25519 private key** (64 hex characters — shown only once; never paste in chat or commit to GitHub).
+5. **Important CoinSwitch Limit:** Only **one active API key pair** is allowed per account at a time. Generating a new pair immediately revokes the previous one.
 
 ---
 
@@ -25,58 +27,39 @@ Official documentation: [https://api-trading.coinswitch.co/](https://api-trading
 cd crypto-intelligence
 cp .env.example .env
 ```
-Edit `.env` (already excluded by root `.gitignore`):
+Populate `.env` (already excluded by root `.gitignore`):
 ```env
 TRADING_MODE=PAPER_ONLY
-COINSWITCH_API_KEY=<your_hex_public_key>
-COINSWITCH_SECRET_KEY=<your_hex_private_key>
-COINSWITCH_EXCHANGE=coinswitchx
+COINSWITCH_API_KEY=<your_64_char_ed25519_public_key_hex>
+COINSWITCH_SECRET_KEY=<your_64_char_ed25519_private_key_hex>
+COINSWITCH_EXCHANGE=EXCHANGE_2
 ```
 
 ### GitHub Actions (Repository Secrets)
-1. Open your GitHub repository → **Settings → Secrets and variables → Actions**.
-2. Click **New repository secret** and add:
-   - `COINSWITCH_API_KEY`
-   - `COINSWITCH_SECRET_KEY`
-   - `GEMINI_API_KEY` *(optional; platform runs deterministically without it)*
+1. Go to your GitHub repo → **Settings → Secrets and variables → Actions**.
+2. Add repository secrets: `COINSWITCH_API_KEY`, `COINSWITCH_SECRET_KEY`, and optionally `GEMINI_API_KEY`.
 
 ---
 
-## 3. Authentication & Endpoints Used
+## 3. Read-Only Futures v2 Endpoints Used (`EXCHANGE_2`)
 
-Every signed request in [`coinswitch_spot.py`](../core/data_providers/coinswitch_spot.py) follows the official Ed25519 + `X-AUTH-EPOCH` specification:
+Every signed request in [`coinswitch_futures.py`](../core/data_providers/coinswitch_futures.py) signs `METHOD + URL_DECODED_PATH_WITH_QUERY + EPOCH_MS` with Ed25519:
 
-- **Signed Message:** `METHOD + URL_DECODED_PATH_WITH_QUERY + EPOCH_MS`
-- **Headers:** `Content-Type: application/json`, `X-AUTH-APIKEY`, `X-AUTH-SIGNATURE`, `X-AUTH-EPOCH`
-- **Clock Sync:** Synchronized via unauthenticated `GET /trade/api/v2/time` to stay within the `±5,000 ms` drift window.
-
-| Purpose | Endpoint | Signed |
+| Purpose | Method & Endpoint | Signed |
 | :--- | :--- | :--- |
 | Server Clock Sync | `GET /trade/api/v2/time` | No |
 | Health Check | `GET /trade/api/v2/ping` | No |
 | Key Validation | `GET /trade/api/v2/validate/keys` | Yes |
-| Active Spot Pairs | `GET /trade/api/v2/coins` | Yes |
-| Min/Max Order & Precision | `GET /trade/api/v2/tradeInfo` | Yes |
-| Account Fee Schedule | `GET /trade/api/v2/tradingFee` | Yes |
-| 24h Tickers | `GET /trade/api/v2/24hr/ticker` & `/24hr/all-pairs/ticker` | Yes |
-| Order Book Depth | `GET /trade/api/v2/depth` | Yes |
-| Historical OHLCV | `GET /trade/api/v2/candles` | Yes |
+| Supported Instruments & Min Sizes | `GET /trade/api/v2/futures/instrument_info` | Yes |
+| Single Pair Ticker + Funding | `GET /trade/api/v2/futures/ticker` | Yes |
+| All-Pairs Futures Tickers | `GET /trade/api/v2/futures/all_pairs/ticker` | Yes |
+| L2 Order Book Depth | `GET /trade/api/v2/futures/order_book` | Yes |
+| Historical OHLCV KLines | `GET /trade/api/v2/futures/klines` | Yes |
 
 ---
 
-## 4. Fallback & External Research Providers
+## 4. Fallback & `> $45M USDT` Dual Liquidity Gate
 
-When CoinSwitch keys are not set, CoinSwitch experiences downtime, or multi-year historical candles are needed for backtesting, [`MarketDataRouter`](../core/data_providers/market_router.py) transparently switches to:
+When CoinSwitch credentials are absent or unavailable, [`MarketDataRouter`](../core/data_providers/market_router.py) transparently switches to [`BinanceFuturesFallbackProvider`](../core/data_providers/fallback_market.py) (`https://fapi.binance.com` with global mirror fallback `data-api.binance.vision`, pure USDT quotes, zero INR conversion, tagged `is_fallback=True`).
 
-- **Public Spot Market Fallback:** Binance Vision public REST API (`https://data-api.binance.vision`) converted to INR via live USD/INR FX (`open.er-api.com`, or configured static FX with explicit warning). Every record is tagged `is_fallback=True` and labeled with its exact source.
-- **Fundamental Data:** CoinGecko Public/Demo API, DefiLlama Protocol TVL API, and GitHub Public REST API. Missing or paywalled metrics (such as private token unlock vesting schedules) are explicitly recorded as `DATA_UNAVAILABLE`.
-- **News & Sentiment:** Public RSS feeds (CoinDesk, CoinTelegraph, Decrypt), Alternative.me Fear & Greed Index, and optional CryptoPanic API. Every item stores `source_name`, `source_url`, and UTC `published_at`.
-
----
-
-## 5. Verifying Your Connection
-
-```bash
-cd crypto-intelligence
-python3 -m pipelines.check_providers
-```
+[`universe_scanner.py`](../core/data_providers/universe_scanner.py) enforces BOTH liquidity gates (`7-day avg daily volume >= $45M USDT` AND `current 24h volume >= $45M USDT`), combining the Core 10 vetted non-meme perpetuals plus up to 5 dynamic additions while excluding meme / `1000*` and stablecoin contracts.

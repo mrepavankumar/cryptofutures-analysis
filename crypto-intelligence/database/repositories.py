@@ -1,4 +1,4 @@
-"""Typed SQLite CRUD repositories for all 13 trading, research, and audit domains."""
+"""Typed SQLite CRUD repositories for all USDT Perpetual Futures trading, research, and audit domains."""
 
 from __future__ import annotations
 
@@ -20,7 +20,9 @@ from core.models import (
     OpenPosition,
     OrderSide,
     OrderType,
+    PendingOrder,
     PortfolioSnapshot,
+    PositionSide,
     SignalAction,
     SignalClass,
     SourceCitation,
@@ -47,7 +49,7 @@ def _parse_dt(raw: str) -> datetime:
 
 
 class TradingRepository:
-    """Unified typed repository over the SQLite paper-trading & intelligence database."""
+    """Unified typed repository over the SQLite USDT Perpetual Futures paper-trading database."""
 
     def __init__(self, db: DatabaseManager) -> None:
         self.db = db
@@ -92,10 +94,11 @@ class TradingRepository:
             cursor = conn.execute(
                 """
                 INSERT OR IGNORE INTO market_prices (
-                    symbol, exchange, source, is_fallback, last_price, bid_price, ask_price,
-                    open_24h, high_24h, low_24h, base_volume_24h, quote_volume_24h,
-                    pct_change_24h, data_timestamp, fetched_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    symbol, exchange, source, is_fallback, last_price, mark_price, index_price,
+                    bid_price, ask_price, open_24h, high_24h, low_24h, base_volume_24h,
+                    quote_volume_24h_usdt, pct_change_24h, funding_rate_8h, next_funding_time,
+                    open_interest_usdt, data_timestamp, fetched_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     price.symbol,
@@ -103,14 +106,19 @@ class TradingRepository:
                     price.source,
                     1 if price.is_fallback else 0,
                     price.last_price,
+                    price.mark_price,
+                    price.index_price,
                     price.bid_price,
                     price.ask_price,
                     price.open_24h,
                     price.high_24h,
                     price.low_24h,
                     price.base_volume_24h,
-                    price.quote_volume_24h,
+                    price.quote_volume_24h_usdt,
                     price.pct_change_24h,
+                    price.funding_rate_8h,
+                    _iso(price.next_funding_time) if price.next_funding_time else None,
+                    price.open_interest_usdt,
                     _iso(price.data_timestamp),
                     _iso(price.fetched_at),
                 ),
@@ -126,7 +134,7 @@ class TradingRepository:
                 ORDER BY data_timestamp DESC
                 LIMIT 1
                 """,
-                (symbol,),
+                (symbol.upper(),),
             ).fetchone()
         if row is None:
             return None
@@ -136,14 +144,19 @@ class TradingRepository:
             source=row["source"],
             is_fallback=bool(row["is_fallback"]),
             last_price=row["last_price"],
+            mark_price=row["mark_price"],
+            index_price=row["index_price"],
             bid_price=row["bid_price"],
             ask_price=row["ask_price"],
             open_24h=row["open_24h"],
             high_24h=row["high_24h"],
             low_24h=row["low_24h"],
             base_volume_24h=row["base_volume_24h"],
-            quote_volume_24h=row["quote_volume_24h"],
+            quote_volume_24h_usdt=row["quote_volume_24h_usdt"],
             pct_change_24h=row["pct_change_24h"],
+            funding_rate_8h=row["funding_rate_8h"],
+            next_funding_time=_parse_dt(row["next_funding_time"]) if row["next_funding_time"] else None,
+            open_interest_usdt=row["open_interest_usdt"],
             data_timestamp=_parse_dt(row["data_timestamp"]),
             fetched_at=_parse_dt(row["fetched_at"]),
         )
@@ -153,7 +166,6 @@ class TradingRepository:
     # -----------------------------------------------------------------------
 
     def save_candles(self, candles: list[Candle]) -> int:
-        """Bulk-insert candles with deduplication on (symbol, exchange, timeframe, open_time)."""
         if not candles:
             return 0
         rows = [
@@ -168,6 +180,7 @@ class TradingRepository:
                 c.low,
                 c.close,
                 c.volume,
+                c.quote_volume_usdt,
             )
             for c in candles
         ]
@@ -175,8 +188,8 @@ class TradingRepository:
             cursor = conn.executemany(
                 """
                 INSERT OR IGNORE INTO historical_candles (
-                    symbol, exchange, source, timeframe, open_time, open, high, low, close, volume
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    symbol, exchange, source, timeframe, open_time, open, high, low, close, volume, quote_volume_usdt
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 rows,
             )
@@ -191,9 +204,9 @@ class TradingRepository:
                 ORDER BY open_time DESC
                 LIMIT ?
                 """,
-                (symbol, timeframe, limit),
+                (symbol.upper(), timeframe, limit),
             ).fetchall()
-        result = [
+        return [
             Candle(
                 symbol=r["symbol"],
                 exchange=r["exchange"],
@@ -205,10 +218,10 @@ class TradingRepository:
                 low=r["low"],
                 close=r["close"],
                 volume=r["volume"],
+                quote_volume_usdt=r["quote_volume_usdt"],
             )
             for r in reversed(rows)
         ]
-        return result
 
     # -----------------------------------------------------------------------
     # 3. Fundamental Research
@@ -318,7 +331,6 @@ class TradingRepository:
     # -----------------------------------------------------------------------
 
     def save_news_item(self, item: NewsItem) -> bool:
-        """Insert a news record; deduplicates strictly by source_url."""
         with self.db.transaction() as conn:
             cursor = conn.execute(
                 """
@@ -436,15 +448,15 @@ class TradingRepository:
     # -----------------------------------------------------------------------
 
     def save_trading_signal(self, signal: TradingSignal) -> bool:
-        """Persist signal with idempotency protection via UNIQUE(signal_hash)."""
         with self.db.transaction() as conn:
             cursor = conn.execute(
                 """
                 INSERT OR IGNORE INTO trading_signals (
                     signal_id, signal_hash, run_id, symbol, strategy_name, timeframe,
                     signal_class, action, entry_price, stop_loss, target_price,
-                    risk_reward, confidence, indicators_used_json, reasoning, created_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    risk_reward, requested_leverage, order_type, confidence,
+                    indicators_used_json, reasoning, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     signal.signal_id,
@@ -459,6 +471,8 @@ class TradingRepository:
                     signal.stop_loss,
                     signal.target_price,
                     signal.risk_reward,
+                    signal.requested_leverage,
+                    signal.order_type.value,
                     signal.confidence,
                     json.dumps(signal.indicators_used),
                     signal.reasoning,
@@ -495,6 +509,8 @@ class TradingRepository:
                 stop_loss=r["stop_loss"],
                 target_price=r["target_price"],
                 risk_reward=r["risk_reward"],
+                requested_leverage=r["requested_leverage"],
+                order_type=OrderType(r["order_type"]),
                 confidence=r["confidence"],
                 indicators_used=json.loads(r["indicators_used_json"]),
                 reasoning=r["reasoning"],
@@ -504,7 +520,7 @@ class TradingRepository:
         ]
 
     # -----------------------------------------------------------------------
-    # 7 & 8. Open & Closed Positions
+    # 7 & 7b. Open Positions & Pending Limit Orders
     # -----------------------------------------------------------------------
 
     def upsert_open_position(self, pos: OpenPosition) -> None:
@@ -512,14 +528,17 @@ class TradingRepository:
             conn.execute(
                 """
                 INSERT INTO open_positions (
-                    position_id, trade_id, symbol, strategy_name, side, entry_timestamp,
-                    entry_price, quantity, notional_inr, stop_loss, target_price,
-                    current_price, unrealized_pnl_inr, entry_fees_inr, entry_slippage_inr,
-                    entry_reasoning, status
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    position_id, trade_id, symbol, strategy_name, position_side, margin_mode,
+                    leverage, entry_timestamp, entry_price, quantity, notional_usdt,
+                    margin_used_usdt, liquidation_price, stop_loss, target_price,
+                    current_price, unrealized_pnl_usdt, entry_fees_usdt, entry_slippage_usdt,
+                    accrued_funding_usdt, last_funding_applied_at, entry_reasoning, status
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(position_id) DO UPDATE SET
                     current_price = excluded.current_price,
-                    unrealized_pnl_inr = excluded.unrealized_pnl_inr,
+                    unrealized_pnl_usdt = excluded.unrealized_pnl_usdt,
+                    accrued_funding_usdt = excluded.accrued_funding_usdt,
+                    last_funding_applied_at = excluded.last_funding_applied_at,
                     stop_loss = excluded.stop_loss,
                     target_price = excluded.target_price,
                     status = excluded.status
@@ -529,17 +548,23 @@ class TradingRepository:
                     pos.trade_id,
                     pos.symbol,
                     pos.strategy_name,
-                    pos.side.value,
+                    pos.position_side.value,
+                    pos.margin_mode,
+                    pos.leverage,
                     _iso(pos.entry_timestamp),
                     pos.entry_price,
                     pos.quantity,
-                    pos.notional_inr,
+                    pos.notional_usdt,
+                    pos.margin_used_usdt,
+                    pos.liquidation_price,
                     pos.stop_loss,
                     pos.target_price,
                     pos.current_price,
-                    pos.unrealized_pnl_inr,
-                    pos.entry_fees_inr,
-                    pos.entry_slippage_inr,
+                    pos.unrealized_pnl_usdt,
+                    pos.entry_fees_usdt,
+                    pos.entry_slippage_usdt,
+                    pos.accrued_funding_usdt,
+                    _iso(pos.last_funding_applied_at) if pos.last_funding_applied_at else None,
                     pos.entry_reasoning,
                     pos.status.value,
                 ),
@@ -556,25 +581,107 @@ class TradingRepository:
                 trade_id=r["trade_id"],
                 symbol=r["symbol"],
                 strategy_name=r["strategy_name"],
-                side=OrderSide(r["side"]),
+                position_side=PositionSide(r["position_side"]),
+                margin_mode=r["margin_mode"],
+                leverage=r["leverage"],
                 entry_timestamp=_parse_dt(r["entry_timestamp"]),
                 entry_price=r["entry_price"],
                 quantity=r["quantity"],
-                notional_inr=r["notional_inr"],
+                notional_usdt=r["notional_usdt"],
+                margin_used_usdt=r["margin_used_usdt"],
+                liquidation_price=r["liquidation_price"],
                 stop_loss=r["stop_loss"],
                 target_price=r["target_price"],
                 current_price=r["current_price"],
-                unrealized_pnl_inr=r["unrealized_pnl_inr"],
-                entry_fees_inr=r["entry_fees_inr"],
-                entry_slippage_inr=r["entry_slippage_inr"],
+                unrealized_pnl_usdt=r["unrealized_pnl_usdt"],
+                entry_fees_usdt=r["entry_fees_usdt"],
+                entry_slippage_usdt=r["entry_slippage_usdt"],
+                accrued_funding_usdt=r["accrued_funding_usdt"],
+                last_funding_applied_at=(
+                    _parse_dt(r["last_funding_applied_at"]) if r["last_funding_applied_at"] else None
+                ),
                 entry_reasoning=r["entry_reasoning"],
                 status=TradeStatus(r["status"]),
             )
             for r in rows
         ]
 
+    def get_open_position_by_symbol(self, symbol: str) -> OpenPosition | None:
+        for pos in self.list_open_positions():
+            if pos.symbol.upper() == symbol.upper():
+                return pos
+        return None
+
+    def save_pending_order(self, order: PendingOrder) -> bool:
+        with self.db.transaction() as conn:
+            cursor = conn.execute(
+                """
+                INSERT OR IGNORE INTO pending_orders (
+                    order_id, client_order_id, signal_hash, symbol, strategy_name,
+                    position_side, order_type, limit_price, quantity, leverage,
+                    reserved_margin_usdt, stop_loss, target_price, entry_reasoning,
+                    status, created_at, expires_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    order.order_id,
+                    order.client_order_id,
+                    order.signal_hash,
+                    order.symbol,
+                    order.strategy_name,
+                    order.position_side.value,
+                    order.order_type.value,
+                    order.limit_price,
+                    order.quantity,
+                    order.leverage,
+                    order.reserved_margin_usdt,
+                    order.stop_loss,
+                    order.target_price,
+                    order.entry_reasoning,
+                    order.status,
+                    _iso(order.created_at),
+                    _iso(order.expires_at) if order.expires_at else None,
+                ),
+            )
+            return cursor.rowcount > 0
+
+    def list_pending_orders(self) -> list[PendingOrder]:
+        with self.db.transaction() as conn:
+            rows = conn.execute(
+                "SELECT * FROM pending_orders WHERE status = 'PENDING' ORDER BY created_at ASC"
+            ).fetchall()
+        return [
+            PendingOrder(
+                order_id=r["order_id"],
+                client_order_id=r["client_order_id"],
+                signal_hash=r["signal_hash"],
+                symbol=r["symbol"],
+                strategy_name=r["strategy_name"],
+                position_side=PositionSide(r["position_side"]),
+                order_type=OrderType(r["order_type"]),
+                limit_price=r["limit_price"],
+                quantity=r["quantity"],
+                leverage=r["leverage"],
+                reserved_margin_usdt=r["reserved_margin_usdt"],
+                stop_loss=r["stop_loss"],
+                target_price=r["target_price"],
+                entry_reasoning=r["entry_reasoning"],
+                status=r["status"],
+                created_at=_parse_dt(r["created_at"]),
+                expires_at=_parse_dt(r["expires_at"]) if r["expires_at"] else None,
+            )
+            for r in rows
+        ]
+
+    def update_pending_order_status(self, order_id: str, status: str) -> None:
+        with self.db.transaction() as conn:
+            conn.execute("UPDATE pending_orders SET status = ? WHERE order_id = ?", (status, order_id))
+
+    # -----------------------------------------------------------------------
+    # 8. Closed Positions
+    # -----------------------------------------------------------------------
+
     def close_position_atomically(self, position_id: str, closed_trade: ClosedTrade) -> None:
-        """Atomically remove open position and write permanent closed trade record."""
         with self.db.transaction() as conn:
             conn.execute("DELETE FROM open_positions WHERE position_id = ?", (position_id,))
             self._insert_closed_trade_conn(conn, closed_trade)
@@ -588,30 +695,34 @@ class TradingRepository:
         conn.execute(
             """
             INSERT OR IGNORE INTO closed_positions (
-                trade_id, symbol, strategy_name, side, entry_timestamp, entry_price,
-                quantity, stop_loss, target_price, exit_timestamp, exit_price,
-                gross_pnl_inr, fees_inr, slippage_inr, estimated_tds_memo_inr,
-                net_pnl_inr, return_pct, trade_status, entry_reasoning, exit_reasoning
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                trade_id, symbol, strategy_name, position_side, leverage, entry_timestamp,
+                entry_price, quantity, notional_usdt, margin_used_usdt, stop_loss, target_price,
+                exit_timestamp, exit_price, gross_pnl_usdt, fees_usdt, slippage_usdt,
+                funding_pnl_usdt, net_pnl_usdt, return_on_margin_pct, trade_status,
+                entry_reasoning, exit_reasoning
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 trade.trade_id,
                 trade.symbol,
                 trade.strategy_name,
-                trade.side.value,
+                trade.position_side.value,
+                trade.leverage,
                 _iso(trade.entry_timestamp),
                 trade.entry_price,
                 trade.quantity,
+                trade.notional_usdt,
+                trade.margin_used_usdt,
                 trade.stop_loss,
                 trade.target_price,
                 _iso(trade.exit_timestamp),
                 trade.exit_price,
-                trade.gross_pnl_inr,
-                trade.fees_inr,
-                trade.slippage_inr,
-                trade.estimated_tds_memo_inr,
-                trade.net_pnl_inr,
-                trade.return_pct,
+                trade.gross_pnl_usdt,
+                trade.fees_usdt,
+                trade.slippage_usdt,
+                trade.funding_pnl_usdt,
+                trade.net_pnl_usdt,
+                trade.return_on_margin_pct,
                 trade.trade_status.value,
                 trade.entry_reasoning,
                 trade.exit_reasoning,
@@ -622,15 +733,19 @@ class TradingRepository:
         self,
         symbol: str | None = None,
         strategy_name: str | None = None,
+        since: datetime | None = None,
     ) -> list[ClosedTrade]:
         query = "SELECT * FROM closed_positions WHERE 1=1"
         params: list[Any] = []
         if symbol:
             query += " AND symbol = ?"
-            params.append(symbol)
+            params.append(symbol.upper())
         if strategy_name:
             query += " AND strategy_name = ?"
             params.append(strategy_name)
+        if since is not None:
+            query += " AND exit_timestamp >= ?"
+            params.append(_iso(since))
         query += " ORDER BY exit_timestamp DESC"
         with self.db.transaction() as conn:
             rows = conn.execute(query, tuple(params)).fetchall()
@@ -639,20 +754,23 @@ class TradingRepository:
                 trade_id=r["trade_id"],
                 symbol=r["symbol"],
                 strategy_name=r["strategy_name"],
-                side=OrderSide(r["side"]),
+                position_side=PositionSide(r["position_side"]),
+                leverage=r["leverage"],
                 entry_timestamp=_parse_dt(r["entry_timestamp"]),
                 entry_price=r["entry_price"],
                 quantity=r["quantity"],
+                notional_usdt=r["notional_usdt"],
+                margin_used_usdt=r["margin_used_usdt"],
                 stop_loss=r["stop_loss"],
                 target_price=r["target_price"],
                 exit_timestamp=_parse_dt(r["exit_timestamp"]),
                 exit_price=r["exit_price"],
-                gross_pnl_inr=r["gross_pnl_inr"],
-                fees_inr=r["fees_inr"],
-                slippage_inr=r["slippage_inr"],
-                estimated_tds_memo_inr=r["estimated_tds_memo_inr"],
-                net_pnl_inr=r["net_pnl_inr"],
-                return_pct=r["return_pct"],
+                gross_pnl_usdt=r["gross_pnl_usdt"],
+                fees_usdt=r["fees_usdt"],
+                slippage_usdt=r["slippage_usdt"],
+                funding_pnl_usdt=r["funding_pnl_usdt"],
+                net_pnl_usdt=r["net_pnl_usdt"],
+                return_on_margin_pct=r["return_on_margin_pct"],
                 trade_status=TradeStatus(r["trade_status"]),
                 entry_reasoning=r["entry_reasoning"],
                 exit_reasoning=r["exit_reasoning"],
@@ -670,9 +788,9 @@ class TradingRepository:
                 """
                 INSERT OR IGNORE INTO trade_execution_logs (
                     log_id, client_order_id, signal_hash, trade_id, symbol, strategy_name,
-                    order_type, side, requested_price, executed_price, quantity,
-                    fee_inr, slippage_inr, status, rejection_reason, executed_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    order_type, side, position_side, requested_price, executed_price,
+                    quantity, leverage, fee_usdt, slippage_usdt, status, rejection_reason, executed_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     log.log_id,
@@ -683,11 +801,13 @@ class TradingRepository:
                     log.strategy_name,
                     log.order_type.value,
                     log.side.value,
+                    log.position_side.value,
                     log.requested_price,
                     log.executed_price,
                     log.quantity,
-                    log.fee_inr,
-                    log.slippage_inr,
+                    log.leverage,
+                    log.fee_usdt,
+                    log.slippage_usdt,
                     log.status,
                     log.rejection_reason,
                     _iso(log.executed_at),
@@ -698,7 +818,7 @@ class TradingRepository:
     def has_executed_signal_hash(self, signal_hash: str) -> bool:
         with self.db.transaction() as conn:
             row = conn.execute(
-                "SELECT 1 FROM trade_execution_logs WHERE signal_hash = ? AND status = 'FILLED' LIMIT 1",
+                "SELECT 1 FROM trade_execution_logs WHERE signal_hash = ? AND status IN ('FILLED', 'PENDING') LIMIT 1",
                 (signal_hash,),
             ).fetchone()
         return row is not None
@@ -719,11 +839,13 @@ class TradingRepository:
                 strategy_name=r["strategy_name"],
                 order_type=OrderType(r["order_type"]),
                 side=OrderSide(r["side"]),
+                position_side=PositionSide(r["position_side"]),
                 requested_price=r["requested_price"],
                 executed_price=r["executed_price"],
                 quantity=r["quantity"],
-                fee_inr=r["fee_inr"],
-                slippage_inr=r["slippage_inr"],
+                leverage=r["leverage"],
+                fee_usdt=r["fee_usdt"],
+                slippage_usdt=r["slippage_usdt"],
                 status=r["status"],
                 rejection_reason=r["rejection_reason"],
                 executed_at=_parse_dt(r["executed_at"]),
@@ -740,21 +862,22 @@ class TradingRepository:
             conn.execute(
                 """
                 INSERT INTO portfolio_snapshots (
-                    snapshot_id, timestamp, starting_capital_inr, cash_balance_inr,
-                    positions_value_inr, total_equity_inr, realized_pnl_inr,
-                    unrealized_pnl_inr, drawdown_pct, open_positions_count,
-                    kill_switch_active, kill_switch_reason
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    snapshot_id, timestamp, starting_capital_usdt, available_balance_usdt,
+                    margin_locked_usdt, total_equity_usdt, realized_pnl_usdt,
+                    unrealized_pnl_usdt, cumulative_funding_usdt, drawdown_pct,
+                    open_positions_count, kill_switch_active, kill_switch_reason
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     snapshot.snapshot_id,
                     _iso(snapshot.timestamp),
-                    snapshot.starting_capital_inr,
-                    snapshot.cash_balance_inr,
-                    snapshot.positions_value_inr,
-                    snapshot.total_equity_inr,
-                    snapshot.realized_pnl_inr,
-                    snapshot.unrealized_pnl_inr,
+                    snapshot.starting_capital_usdt,
+                    snapshot.available_balance_usdt,
+                    snapshot.margin_locked_usdt,
+                    snapshot.total_equity_usdt,
+                    snapshot.realized_pnl_usdt,
+                    snapshot.unrealized_pnl_usdt,
+                    snapshot.cumulative_funding_usdt,
                     snapshot.drawdown_pct,
                     snapshot.open_positions_count,
                     1 if snapshot.kill_switch_active else 0,
@@ -770,12 +893,13 @@ class TradingRepository:
         return PortfolioSnapshot(
             snapshot_id=row["snapshot_id"],
             timestamp=_parse_dt(row["timestamp"]),
-            starting_capital_inr=row["starting_capital_inr"],
-            cash_balance_inr=row["cash_balance_inr"],
-            positions_value_inr=row["positions_value_inr"],
-            total_equity_inr=row["total_equity_inr"],
-            realized_pnl_inr=row["realized_pnl_inr"],
-            unrealized_pnl_inr=row["unrealized_pnl_inr"],
+            starting_capital_usdt=row["starting_capital_usdt"],
+            available_balance_usdt=row["available_balance_usdt"],
+            margin_locked_usdt=row["margin_locked_usdt"],
+            total_equity_usdt=row["total_equity_usdt"],
+            realized_pnl_usdt=row["realized_pnl_usdt"],
+            unrealized_pnl_usdt=row["unrealized_pnl_usdt"],
+            cumulative_funding_usdt=row["cumulative_funding_usdt"],
             drawdown_pct=row["drawdown_pct"],
             open_positions_count=row["open_positions_count"],
             kill_switch_active=bool(row["kill_switch_active"]),
@@ -792,12 +916,13 @@ class TradingRepository:
             PortfolioSnapshot(
                 snapshot_id=r["snapshot_id"],
                 timestamp=_parse_dt(r["timestamp"]),
-                starting_capital_inr=r["starting_capital_inr"],
-                cash_balance_inr=r["cash_balance_inr"],
-                positions_value_inr=r["positions_value_inr"],
-                total_equity_inr=r["total_equity_inr"],
-                realized_pnl_inr=r["realized_pnl_inr"],
-                unrealized_pnl_inr=r["unrealized_pnl_inr"],
+                starting_capital_usdt=r["starting_capital_usdt"],
+                available_balance_usdt=r["available_balance_usdt"],
+                margin_locked_usdt=r["margin_locked_usdt"],
+                total_equity_usdt=r["total_equity_usdt"],
+                realized_pnl_usdt=r["realized_pnl_usdt"],
+                unrealized_pnl_usdt=r["unrealized_pnl_usdt"],
+                cumulative_funding_usdt=r["cumulative_funding_usdt"],
                 drawdown_pct=r["drawdown_pct"],
                 open_positions_count=r["open_positions_count"],
                 kill_switch_active=bool(r["kill_switch_active"]),
@@ -837,10 +962,7 @@ class TradingRepository:
 
     def get_daily_report(self, report_date: str) -> DailyReportRecord | None:
         with self.db.transaction() as conn:
-            row = conn.execute(
-                "SELECT * FROM daily_reports WHERE report_date = ?",
-                (report_date,),
-            ).fetchone()
+            row = conn.execute("SELECT * FROM daily_reports WHERE report_date = ?", (report_date,)).fetchone()
         if row is None:
             return None
         return DailyReportRecord(
@@ -857,14 +979,14 @@ class TradingRepository:
             conn.execute(
                 """
                 INSERT INTO weekly_reports (
-                    iso_week, start_date, end_date, starting_balance_inr, ending_balance_inr,
-                    total_pnl_inr, profitable_trades, losing_trades, best_strategy,
+                    iso_week, start_date, end_date, starting_balance_usdt, ending_balance_usdt,
+                    total_pnl_usdt, profitable_trades, losing_trades, best_strategy,
                     worst_strategy, max_drawdown_pct, validation_decisions_json,
                     lessons_learned_json, next_week_priorities_json, report_md_path, created_at
                 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(iso_week) DO UPDATE SET
-                    ending_balance_inr = excluded.ending_balance_inr,
-                    total_pnl_inr = excluded.total_pnl_inr,
+                    ending_balance_usdt = excluded.ending_balance_usdt,
+                    total_pnl_usdt = excluded.total_pnl_usdt,
                     profitable_trades = excluded.profitable_trades,
                     losing_trades = excluded.losing_trades,
                     best_strategy = excluded.best_strategy,
@@ -880,9 +1002,9 @@ class TradingRepository:
                     report.iso_week,
                     report.start_date,
                     report.end_date,
-                    report.starting_balance_inr,
-                    report.ending_balance_inr,
-                    report.total_pnl_inr,
+                    report.starting_balance_usdt,
+                    report.ending_balance_usdt,
+                    report.total_pnl_usdt,
                     report.profitable_trades,
                     report.losing_trades,
                     report.best_strategy,
@@ -904,9 +1026,9 @@ class TradingRepository:
                 iso_week=r["iso_week"],
                 start_date=r["start_date"],
                 end_date=r["end_date"],
-                starting_balance_inr=r["starting_balance_inr"],
-                ending_balance_inr=r["ending_balance_inr"],
-                total_pnl_inr=r["total_pnl_inr"],
+                starting_balance_usdt=r["starting_balance_usdt"],
+                ending_balance_usdt=r["ending_balance_usdt"],
+                total_pnl_usdt=r["total_pnl_usdt"],
                 profitable_trades=r["profitable_trades"],
                 losing_trades=r["losing_trades"],
                 best_strategy=r["best_strategy"],

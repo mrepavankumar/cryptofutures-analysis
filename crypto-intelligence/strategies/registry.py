@@ -1,4 +1,4 @@
-"""Strategy factory and versioned registry loading all configured strategies."""
+"""Strategy factory and versioned registry loading all configured Long/Short Futures strategies."""
 
 from __future__ import annotations
 
@@ -28,6 +28,7 @@ def build_strategy(name: str, definition: StrategyDefinition) -> BaseStrategy:
         version=definition.version,
         timeframe=definition.timeframe,
         params=definition.params,
+        allow_short=definition.allow_short,
     )
 
 

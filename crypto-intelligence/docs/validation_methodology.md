@@ -10,8 +10,8 @@ All indicators ([`strategies/indicators.py`](../strategies/indicators.py)) and b
 
 1. **Past-Only Indicators:** Every indicator at bar `t` uses strictly bars `0..t`. Support/resistance pivots are only confirmed after `pivot_span` subsequent bars have closed; breakout levels use `high.shift(1).rolling(N).max()`.
 2. **Next-Bar Open Fills:** A signal evaluated on bar `t` close is queued and executed no earlier than **bar `t+1` open** plus adverse slippage and exchange fees.
-3. **Conservative Intra-Bar Collision Rule:** If a bar's `[low, high]` range spans both a position's stop-loss and take-profit, the engine **always triggers stop-loss first**.
-4. **Realistic Cost & Capital Constraints:** Every simulated trade deducts Spot taker fees + 18% GST + slippage, tracks an informational Indian 1% TDS sell-side memo, and enforces real ₹5,000 capital sizing (`max ₹50 risk/trade`, `min ₹150 order`, `max 48% single-position allocation`).
+3. **Conservative Intra-Bar Collision Rule:** If a bar's `[low, high]` range spans multiple exit triggers, the engine conservatively checks **Isolated Liquidation first**, then **Stop-Loss**, then **Take-Profit** (never optimistic TP-first ordering).
+4. **Realistic Futures Cost & Capital Constraints:** Every simulated Long and Short perpetual trade deducts maker/taker exchange fees (`0.02%` / `0.05%`), order-book/spread slippage, and **8-hour perpetual funding accruals** (`00:00`, `08:00`, `16:00` UTC), while enforcing `$100.00 USDT` virtual equity sizing (`0.5%–1.0%` risk/trade, Isolated Margin `1.0x–2.0x`, `max 45%` margin/position, `min $5.00 USDT` notional, and `>= 5%` liquidation buffer).
 
 ---
 

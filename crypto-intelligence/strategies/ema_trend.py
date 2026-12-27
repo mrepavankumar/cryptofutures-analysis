@@ -1,4 +1,4 @@
-"""Strategy 1: EMA Trend-Following (Multi-EMA Alignment + MACD + RSI + Volume)."""
+"""Strategy 1: Symmetric Long/Short EMA Trend-Following (EMA 9/20/50/200 + MACD + RSI + Volume)."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from strategies.indicators import compute_all_indicators, compute_atr, compute_e
 
 
 class EMATrendFollowingStrategy(BaseStrategy):
-    """Spot trend-following strategy requiring multi-EMA alignment plus momentum & volume confirmation."""
+    """Symmetric Long/Short perpetual futures trend-following strategy."""
 
     name: str = "ema_trend_following"
     min_bars_required: int = 60
@@ -24,18 +24,17 @@ class EMATrendFollowingStrategy(BaseStrategy):
         if len(df) < self.min_bars_required:
             return self._hold(symbol, f"Insufficient bars ({len(df)} < {self.min_bars_required}).")
 
-        data = (
-            df
-            if {"ema_9", "ema_20", "ema_50", "macd_hist", "rsi_14", "atr_14", "volume_ratio"}.issubset(df.columns)
-            else compute_all_indicators(df)
-        )
+        required = {"ema_9", "ema_20", "ema_50", "macd_hist", "rsi_14", "atr_14", "volume_ratio"}
+        data = df if required.issubset(df.columns) else compute_all_indicators(df)
 
         fast_p = int(self.params.get("ema_fast", 9))
         mid_p = int(self.params.get("ema_mid", 20))
         slow_p = int(self.params.get("ema_slow", 50))
         trend_p = int(self.params.get("ema_trend", 200))
-        rsi_min = float(self.params.get("rsi_min", 48.0))
-        rsi_max = float(self.params.get("rsi_max", 72.0))
+        rsi_l_min = float(self.params.get("rsi_long_min", 48.0))
+        rsi_l_max = float(self.params.get("rsi_long_max", 72.0))
+        rsi_s_min = float(self.params.get("rsi_short_min", 28.0))
+        rsi_s_max = float(self.params.get("rsi_short_max", 52.0))
         min_vol_ratio = float(self.params.get("min_volume_ratio", 1.10))
         atr_period = int(self.params.get("atr_period", 14))
         stop_mult = float(self.params.get("stop_atr_multiplier", 1.8))
@@ -64,67 +63,117 @@ class EMATrendFollowingStrategy(BaseStrategy):
         if any(pd.isna(v) for v in (ef, em, es, macd_h, prev_macd_h, rsi, atr)) or atr <= 0:
             return self._hold(symbol, "Indicator warm-up incomplete.")
 
-        # Exit condition (requires 2+ bearish confirmations)
+        vol_ok = vol_ratio >= min_vol_ratio
+
+        # 1. LONG Entry
+        bull_aligned = ef > em > es and close > ef
+        bull_macro = (close > et) if et is not None else (es >= es_prev)
+        bull_macd = macd_h > 0 and macd_h >= prev_macd_h
+        bull_rsi = rsi_l_min <= rsi <= rsi_l_max
+
+        if bull_aligned and bull_macro and bull_macd and bull_rsi and vol_ok:
+            stop_loss = max(close - (stop_mult * atr), close * 0.85)
+            target_price = close + (target_mult * atr)
+            rr = (target_price - close) / (close - stop_loss) if close > stop_loss else 0.0
+            conf = min(
+                0.88,
+                0.58 + (0.08 if et is not None and close > et else 0.0) + min(0.15, (vol_ratio - 1.0) * 0.2),
+            )
+            indicators = [
+                f"EMA_{fast_p}_{mid_p}_{slow_p}_BULL_ALIGNED",
+                "MACD_HIST_RISING",
+                "RSI_BULL_TREND",
+                "VOLUME_CONFIRMED",
+            ]
+            if et is not None:
+                indicators.append(f"ABOVE_EMA_{trend_p}")
+            return StrategyOutput(
+                strategy_name=self.name,
+                strategy_version=self.version,
+                symbol=symbol,
+                timeframe=self.timeframe,
+                action=SignalAction.LONG,
+                entry_price=round(close, 6),
+                stop_loss=round(stop_loss, 6),
+                target_price=round(target_price, 6),
+                risk_reward=round(rr, 2),
+                confidence=round(conf, 3),
+                indicators_used=indicators,
+                reasoning=(
+                    f"LONG EMA trend: EMA{fast_p} ({ef:.4f}) > EMA{mid_p} ({em:.4f}) > EMA{slow_p} ({es:.4f}), "
+                    f"rising MACD hist ({macd_h:.5f}), RSI {rsi:.1f}, vol {vol_ratio:.2f}x."
+                ),
+                metadata={"rsi": round(rsi, 2), "vol_ratio": round(vol_ratio, 2), "atr": round(atr, 6)},
+            )
+
+        # 2. SHORT Entry (symmetric bearish alignment)
+        bear_aligned = ef < em < es and close < ef
+        bear_macro = (close < et) if et is not None else (es <= es_prev)
+        bear_macd = macd_h < 0 and macd_h <= prev_macd_h
+        bear_rsi = rsi_s_min <= rsi <= rsi_s_max
+
+        if self.allow_short and bear_aligned and bear_macro and bear_macd and bear_rsi and vol_ok:
+            stop_loss = min(close + (stop_mult * atr), close * 1.15)
+            target_price = max(close - (target_mult * atr), close * 0.50)
+            rr = (close - target_price) / (stop_loss - close) if stop_loss > close else 0.0
+            conf = min(
+                0.88,
+                0.58 + (0.08 if et is not None and close < et else 0.0) + min(0.15, (vol_ratio - 1.0) * 0.2),
+            )
+            indicators = [
+                f"EMA_{fast_p}_{mid_p}_{slow_p}_BEAR_ALIGNED",
+                "MACD_HIST_FALLING",
+                "RSI_BEAR_TREND",
+                "VOLUME_CONFIRMED",
+            ]
+            if et is not None:
+                indicators.append(f"BELOW_EMA_{trend_p}")
+            return StrategyOutput(
+                strategy_name=self.name,
+                strategy_version=self.version,
+                symbol=symbol,
+                timeframe=self.timeframe,
+                action=SignalAction.SHORT,
+                entry_price=round(close, 6),
+                stop_loss=round(stop_loss, 6),
+                target_price=round(target_price, 6),
+                risk_reward=round(rr, 2),
+                confidence=round(conf, 3),
+                indicators_used=indicators,
+                reasoning=(
+                    f"SHORT EMA trend: EMA{fast_p} ({ef:.4f}) < EMA{mid_p} ({em:.4f}) < EMA{slow_p} ({es:.4f}), "
+                    f"falling MACD hist ({macd_h:.5f}), RSI {rsi:.1f}, vol {vol_ratio:.2f}x."
+                ),
+                metadata={"rsi": round(rsi, 2), "vol_ratio": round(vol_ratio, 2), "atr": round(atr, 6)},
+            )
+
+        # 3. Trend-break exit signals for existing positions
         if ef < em and macd_h < 0 and close < em:
             return StrategyOutput(
                 strategy_name=self.name,
                 strategy_version=self.version,
                 symbol=symbol,
                 timeframe=self.timeframe,
-                action=SignalAction.SELL,
-                entry_price=close,
+                action=SignalAction.CLOSE_LONG,
+                entry_price=round(close, 6),
                 confidence=0.68,
-                indicators_used=["EMA_9_BELOW_EMA_20", "MACD_HIST_NEGATIVE", "CLOSE_BELOW_EMA_20"],
-                reasoning=(
-                    f"Trend breakdown: EMA{fast_p} ({ef:.2f}) < EMA{mid_p} ({em:.2f}), "
-                    f"MACD hist negative ({macd_h:.4f}), close below EMA{mid_p}."
-                ),
+                indicators_used=["EMA_FAST_BELOW_MID", "MACD_HIST_NEGATIVE", "CLOSE_BELOW_EMA_MID"],
+                reasoning=f"Close Long: EMA{fast_p} crossed below EMA{mid_p} with negative MACD histogram.",
             )
-
-        # Entry condition (multi-factor confluence)
-        ema_aligned = ef > em > es and close > ef
-        macro_ok = (close > et) if et is not None else (es >= es_prev)
-        macd_ok = macd_h > 0 and macd_h >= prev_macd_h
-        rsi_ok = rsi_min <= rsi <= rsi_max
-        vol_ok = vol_ratio >= min_vol_ratio
-
-        if ema_aligned and macro_ok and macd_ok and rsi_ok and vol_ok:
-            stop_loss = max(close - (stop_mult * atr), close * 0.85)
-            risk_dist = close - stop_loss
-            target_price = close + (target_mult * atr)
-            rr = (target_price - close) / risk_dist if risk_dist > 0 else 0.0
-            conf = min(
-                0.88, 0.58 + (0.08 if et is not None and close > et else 0.0) + min(0.15, (vol_ratio - 1.0) * 0.2)
-            )
-            indicators = [
-                f"EMA_{fast_p}_{mid_p}_{slow_p}_ALIGNED",
-                "MACD_HIST_RISING",
-                "RSI_TREND_ZONE",
-                "VOLUME_CONFIRMED",
-            ]
-            if et is not None:
-                indicators.append(f"ABOVE_EMA_{trend_p}")
-
+        if ef > em and macd_h > 0 and close > em:
             return StrategyOutput(
                 strategy_name=self.name,
                 strategy_version=self.version,
                 symbol=symbol,
                 timeframe=self.timeframe,
-                action=SignalAction.BUY,
-                entry_price=round(close, 4),
-                stop_loss=round(stop_loss, 4),
-                target_price=round(target_price, 4),
-                risk_reward=round(rr, 2),
-                confidence=round(conf, 3),
-                indicators_used=indicators,
-                reasoning=(
-                    f"Bullish EMA alignment ({ef:.2f} > {em:.2f} > {es:.2f}), rising positive MACD hist "
-                    f"({macd_h:.4f}), RSI {rsi:.1f} in [{rsi_min:.0f}, {rsi_max:.0f}], vol ratio {vol_ratio:.2f}x."
-                ),
-                metadata={"rsi": round(rsi, 2), "vol_ratio": round(vol_ratio, 2), "atr": round(atr, 4)},
+                action=SignalAction.CLOSE_SHORT,
+                entry_price=round(close, 6),
+                confidence=0.68,
+                indicators_used=["EMA_FAST_ABOVE_MID", "MACD_HIST_POSITIVE", "CLOSE_ABOVE_EMA_MID"],
+                reasoning=f"Close Short: EMA{fast_p} crossed above EMA{mid_p} with positive MACD histogram.",
             )
 
         return self._hold(
             symbol,
-            f"No EMA trend setup (aligned={ema_aligned}, macro={macro_ok}, macd={macd_ok}, rsi={rsi:.1f}, vol={vol_ratio:.2f}x).",
+            f"No EMA trend entry (bull={bull_aligned}, bear={bear_aligned}, rsi={rsi:.1f}, vol={vol_ratio:.2f}x).",
         )

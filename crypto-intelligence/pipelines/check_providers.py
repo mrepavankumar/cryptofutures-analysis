@@ -1,4 +1,4 @@
-"""Diagnostic CLI to test live connectivity across configured market and research providers."""
+"""Diagnostic CLI to test live connectivity & >$45M USDT perpetual universe scan."""
 
 from __future__ import annotations
 
@@ -8,13 +8,14 @@ from core.config_loader import load_config
 from core.data_providers.fundamentals import CompositeFundamentalProvider
 from core.data_providers.market_router import MarketDataRouter
 from core.data_providers.news_sentiment import CompositeNewsProvider
+from core.data_providers.universe_scanner import scan_liquid_futures_universe
 from core.logger import setup_logging
 from database.connection import DatabaseManager
 from database.repositories import TradingRepository
 
 
-def run_provider_check(symbol: str = "BTC/INR") -> dict[str, object]:
-    """Check CoinSwitch / Fallback market data, Fundamentals, News, and SQLite persistence."""
+def run_provider_check(symbol: str = "BTCUSDT") -> dict[str, object]:
+    """Check CoinSwitch Futures / Binance fallback, >$45M liquidity scan, Fundamentals, and News."""
     config = load_config()
     logger = setup_logging(
         log_dir=config.resolve_path(config.storage.logs_dir),
@@ -27,6 +28,7 @@ def run_provider_check(symbol: str = "BTC/INR") -> dict[str, object]:
 
     router = MarketDataRouter.from_config(config, repo=repo)
     report: dict[str, object] = {
+        "instrument_type": config.app.instrument_type,
         "coinswitch_credentials_present": config.has_coinswitch_credentials,
         "primary_exchange": config.market_data.primary_exchange,
     }
@@ -34,14 +36,19 @@ def run_provider_check(symbol: str = "BTC/INR") -> dict[str, object]:
     try:
         ticker = router.get_ticker(symbol, persist=True)
         candles = router.get_candles(symbol, timeframe="1h", limit=10, persist=True)
+        scan = scan_liquid_futures_universe(config, router)
         report["market_data"] = {
             "status": "OK",
             "symbol": ticker.symbol,
-            "last_price_inr": ticker.last_price,
+            "last_price_usdt": ticker.last_price,
+            "funding_rate_8h": ticker.funding_rate_8h,
+            "volume_24h_usdt": ticker.quote_volume_24h_usdt,
             "source": ticker.source,
             "is_fallback": ticker.is_fallback,
             "data_timestamp": ticker.data_timestamp.isoformat(),
             "candles_fetched": len(candles),
+            "active_liquid_futures_count": len(scan.active_symbols),
+            "active_liquid_futures": scan.active_symbols,
         }
     except Exception as exc:
         logger.error("Market data check failed: %s", exc)

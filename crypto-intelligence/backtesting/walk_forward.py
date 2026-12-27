@@ -1,11 +1,4 @@
-"""Chronological Walk-Forward & Out-of-Sample Strategy Validation Engine.
-
-Prevents data leakage and overfitting by:
-  - Enforcing strict chronological train/test splits (never shuffling time-series data).
-  - Evaluating multiple rolling unseen out-of-sample (OOS) windows.
-  - Measuring OOS degradation relative to In-Sample performance.
-  - Ranking strategies by risk-adjusted robustness, NEVER solely by highest raw return.
-"""
+"""Chronological Walk-Forward & Out-of-Sample Strategy Validation Engine (Pure USDT)."""
 
 from __future__ import annotations
 
@@ -99,7 +92,7 @@ class WalkForwardValidator:
                 out_of_sample_metrics=compute_strategy_metrics(
                     strategy.name,
                     [],
-                    starting_capital_inr=self.engine.config.starting_capital_inr,
+                    starting_capital_usdt=self.engine.config.starting_capital_usdt,
                     strategy_version=strategy.version,
                     period_label="OOS",
                 ),
@@ -110,7 +103,6 @@ class WalkForwardValidator:
                 warnings=warnings,
             )
 
-        # 1. Strict Chronological In-Sample vs Out-of-Sample Split (zero overlap)
         split_idx = max(warmup + 20, int(n_bars * self.is_ratio))
         split_time = ordered["open_time"].iloc[split_idx]
 
@@ -122,8 +114,6 @@ class WalkForwardValidator:
         )
         is_res = self.engine.run(strategy, is_df, symbol=symbol, btc_df=is_btc, period_label="IN_SAMPLE")
 
-        # Provide causal warmup context immediately preceding split_idx,
-        # then keep ONLY trades entered strictly at or after split_time!
         oos_start_with_warmup = max(0, split_idx - warmup)
         oos_slice = ordered.iloc[oos_start_with_warmup:].reset_index(drop=True)
         oos_btc = (
@@ -139,12 +129,11 @@ class WalkForwardValidator:
         oos_metrics = compute_strategy_metrics(
             strategy_name=strategy.name,
             trades=oos_trades,
-            starting_capital_inr=self.engine.config.starting_capital_inr,
+            starting_capital_usdt=self.engine.config.starting_capital_usdt,
             strategy_version=strategy.version,
             period_label="OUT_OF_SAMPLE",
         )
 
-        # 2. Rolling Chronological Walk-Forward Windows across post-warmup span
         usable = n_bars - warmup
         fold_size = max(20, usable // self.n_windows)
         windows: list[WalkForwardWindowResult] = []
@@ -182,11 +171,11 @@ class WalkForwardValidator:
             w_metrics = compute_strategy_metrics(
                 strategy_name=strategy.name,
                 trades=w_trades,
-                starting_capital_inr=self.engine.config.starting_capital_inr,
+                starting_capital_usdt=self.engine.config.starting_capital_usdt,
                 strategy_version=strategy.version,
                 period_label=f"WF_WINDOW_{w_idx + 1}",
             )
-            if w_metrics.total_trades > 0 and w_metrics.net_pnl_inr > 0:
+            if w_metrics.total_trades > 0 and w_metrics.net_pnl_usdt > 0:
                 positive_windows += 1
             windows.append(
                 WalkForwardWindowResult(
@@ -200,7 +189,6 @@ class WalkForwardValidator:
 
         pos_ratio = (positive_windows / len(windows)) if windows else 0.0
 
-        # 3. Overfitting / Degradation Ratio: drop in profit factor from IS -> OOS
         is_pf = is_res.metrics.profit_factor
         oos_pf = oos_metrics.profit_factor
         if is_pf > 0:
@@ -217,7 +205,6 @@ class WalkForwardValidator:
                 f"Low OOS sample size ({oos_metrics.total_trades} trades); results are statistically fragile."
             )
 
-        # 4. Composite Robustness Score (0-100) — never based solely on raw returns!
         robustness = _compute_robustness_score(
             oos_metrics=oos_metrics,
             positive_window_ratio=pos_ratio,
@@ -249,18 +236,12 @@ def _compute_robustness_score(
     if oos_metrics.total_trades == 0:
         return 0.0
 
-    # OOS Profit Factor component (0-30 pts)
     pf_pts = min(30.0, max(0.0, (oos_metrics.profit_factor - 0.8) * 25.0))
-    # OOS Expectancy component (0-20 pts)
-    exp_pts = 20.0 if oos_metrics.expectancy_inr > 0 else 0.0
-    # Walk-forward consistency across chronological folds (0-25 pts)
+    exp_pts = 20.0 if oos_metrics.expectancy_usdt > 0 else 0.0
     wf_pts = positive_window_ratio * 25.0
-    # Drawdown control component (0-15 pts, penalizes DD > 15%)
     dd_pts = max(0.0, 15.0 * (1.0 - (oos_metrics.max_drawdown_pct / 20.0)))
-    # Sample-size confidence (0-10 pts, saturates at 20 OOS trades)
     sample_pts = min(10.0, (oos_metrics.total_trades / 20.0) * 10.0)
 
     raw_score = pf_pts + exp_pts + wf_pts + dd_pts + sample_pts
-    # Overfitting penalty for steep IS -> OOS degradation
     penalty = min(25.0, max(0.0, (degradation - 0.25) * 40.0))
     return max(0.0, min(100.0, raw_score - penalty))

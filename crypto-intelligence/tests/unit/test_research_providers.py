@@ -51,9 +51,9 @@ def test_fundamental_provider_collects_verified_sources_and_flags_unavailable() 
 
     provider = CompositeFundamentalProvider(transport=httpx.MockTransport(handler))
     coin = WatchlistCoin(
-        symbol="AAVE/INR",
+        symbol="AAVEUSDT",
         base="AAVE",
-        quote="INR",
+        quote="USDT",
         sector="DeFi Lending",
         coingecko_id="aave",
         defillama_slug="aave",

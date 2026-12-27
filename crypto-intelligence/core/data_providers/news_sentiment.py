@@ -41,6 +41,8 @@ COIN_ALIASES: dict[str, list[str]] = {
     "AVAX": ["avalanche", "avax"],
     "ADA": ["cardano", "ada"],
     "XRP": ["ripple", "xrp"],
+    "BNB": ["binance coin", "bnb"],
+    "SUI": ["sui network", "sui"],
     "DOT": ["polkadot", "dot"],
     "RENDER": ["render network", "render token", "rndr"],
 }
