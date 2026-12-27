@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "crypto-intelligence"
 version = "0.1.0"
-description = "AI Crypto Intelligence & Autonomous Paper Trading System (Spot-Only Paper Trading)"
+description = "AI Crypto Futures Intelligence & Autonomous Paper Trading System (USDT Perpetual Futures, PAPER_ONLY)"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
