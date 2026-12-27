@@ -1,0 +1,1 @@
+trade_id,symbol,strategy_name,position_side,leverage,entry_timestamp,entry_price,quantity,notional_usdt,margin_used_usdt,stop_loss,target_price,exit_timestamp,exit_price,gross_pnl_usdt,fees_usdt,slippage_usdt,funding_pnl_usdt,net_pnl_usdt,return_on_margin_pct,trade_status,entry_reasoning,exit_reasoning

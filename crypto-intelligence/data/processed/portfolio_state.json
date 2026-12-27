@@ -1,0 +1,23 @@
+{
+  "exported_at_utc": "2026-12-27T18:03:58.016118+00:00",
+  "trading_mode": "PAPER_ONLY",
+  "instrument_type": "USDT_PERPETUAL_FUTURES",
+  "quote_currency": "USDT",
+  "snapshot": {
+    "snapshot_id": "snap-8feacdcfaf7548",
+    "timestamp": "2026-12-27T18:03:47.391540Z",
+    "starting_capital_usdt": 100.0,
+    "available_balance_usdt": 100.0,
+    "margin_locked_usdt": 0.0,
+    "total_equity_usdt": 100.0,
+    "realized_pnl_usdt": 0.0,
+    "unrealized_pnl_usdt": 0.0,
+    "cumulative_funding_usdt": 0.0,
+    "drawdown_pct": 0.0,
+    "open_positions_count": 0,
+    "kill_switch_active": false,
+    "kill_switch_reason": null
+  },
+  "open_positions": [],
+  "pending_orders": []
+}

@@ -1,0 +1,103 @@
+{
+  "report_date": "2026-12-27",
+  "run_id": "run-20261227T180347Z-e67976",
+  "completed_at_utc": "2026-12-27T18:03:58.012578+00:00",
+  "market_regime": "BULLISH",
+  "btc_regime": "BULLISH",
+  "eth_regime": "BULLISH",
+  "breadth_positive_pct": 100.0,
+  "top_10_coins": [
+    {
+      "symbol": "BTCUSDT",
+      "sector": "Layer-1 / Store of Value",
+      "last_price": 50199.65,
+      "pct_change_24h": 1.56,
+      "quote_volume_24h_usdt": 624187935.03,
+      "funding_rate_8h_bps": null,
+      "investigation_score": 44.64
+    },
+    {
+      "symbol": "ETHUSDT",
+      "sector": "Layer-1 Smart Contracts",
+      "last_price": 1609.18,
+      "pct_change_24h": 1.87,
+      "quote_volume_24h_usdt": 256597568.2,
+      "funding_rate_8h_bps": null,
+      "investigation_score": 30.86
+    },
+    {
+      "symbol": "ZECUSDT",
+      "sector": "Dynamic",
+      "last_price": 825.3,
+      "pct_change_24h": 2.51,
+      "quote_volume_24h_usdt": 55650679.68,
+      "funding_rate_8h_bps": null,
+      "investigation_score": 24.75
+    },
+    {
+      "symbol": "SOLUSDT",
+      "sector": "Layer-1 Smart Contracts",
+      "last_price": 61.01,
+      "pct_change_24h": 1.48,
+      "quote_volume_24h_usdt": 76540457.22,
+      "funding_rate_8h_bps": null,
+      "investigation_score": 22.5
+    }
+  ],
+  "sector_rotation": {
+    "Layer-1 / Store of Value": {
+      "avg_change_24h_pct": 1.56,
+      "total_volume_24h_usdt": 624187935.03,
+      "leader": "BTCUSDT",
+      "coins_count": 1
+    },
+    "Layer-1 Smart Contracts": {
+      "avg_change_24h_pct": 1.67,
+      "total_volume_24h_usdt": 333138025.42,
+      "leader": "ETHUSDT",
+      "coins_count": 2
+    },
+    "Dynamic Liquid Perpetuals": {
+      "avg_change_24h_pct": 2.51,
+      "total_volume_24h_usdt": 55650679.68,
+      "leader": "ZECUSDT",
+      "coins_count": 1
+    }
+  },
+  "important_market_levels": {
+    "BTCUSDT": {
+      "last_price": 49260.9,
+      "ema_20": 48104.3171,
+      "ema_50": 47413.7758,
+      "ema_200": null,
+      "nearest_support": 46081.0,
+      "nearest_resistance": 49583.5
+    },
+    "ETHUSDT": {
+      "last_price": 1588.39,
+      "ema_20": 1545.7411,
+      "ema_50": 1514.2357,
+      "ema_200": null,
+      "nearest_support": 1445.33,
+      "nearest_resistance": 1589.49
+    }
+  },
+  "portfolio_snapshot": {
+    "snapshot_id": "snap-8feacdcfaf7548",
+    "timestamp": "2026-12-27T18:03:47.391540Z",
+    "starting_capital_usdt": 100.0,
+    "available_balance_usdt": 100.0,
+    "margin_locked_usdt": 0.0,
+    "total_equity_usdt": 100.0,
+    "realized_pnl_usdt": 0.0,
+    "unrealized_pnl_usdt": 0.0,
+    "cumulative_funding_usdt": 0.0,
+    "drawdown_pct": 0.0,
+    "open_positions_count": 0,
+    "kill_switch_active": false,
+    "kill_switch_reason": null
+  },
+  "research_signals_count": 10,
+  "executable_signals_count": 0,
+  "disagreements": []
+}
