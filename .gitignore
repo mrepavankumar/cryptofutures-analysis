@@ -1,0 +1,53 @@
+# Python & Bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+
+# Virtual Environments
+.venv/
+venv/
+env/
+ENV/
+
+# Secrets & Credentials (NEVER commit)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.secret
+secrets.toml
+.streamlit/secrets.toml
+
+# Logs & Local Runtime Artifacts
+crypto-intelligence/logs/*
+!crypto-intelligence/logs/.gitkeep
+
+# Raw Large Market Data Caches (keep processed canonical ledgers committed)
+crypto-intelligence/data/market/*
+!crypto-intelligence/data/market/.gitkeep
+crypto-intelligence/data/research/*.raw.json
+*.parquet
+*.feather
+
+# SQLite Temporary WAL/SHM files & Local DB (state synced via versioned CSV/JSON exports)
+*.db-journal
+*.db-wal
+*.db-shm
+crypto-intelligence/database/*.db
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

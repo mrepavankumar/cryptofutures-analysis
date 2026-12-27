@@ -1,0 +1,31 @@
+# Hard Risk Management Guardrails (Agent 6)
+# Any trade violating ANY rule below MUST be rejected.
+capital:
+  starting_capital_inr: 5000.0
+  spot_only: true
+  allow_leverage: false
+  max_leverage: 1.0
+  allow_borrowing: false
+  allow_martingale: false
+  allow_averaging_down: false
+
+per_trade:
+  min_risk_pct: 0.005             # 0.5% of equity
+  max_risk_pct: 0.01              # 1.0% of equity
+  max_risk_inr: 50.0              # Hard ₹50 cap per trade
+  max_position_pct_of_equity: 0.48 # Cap single position so 2 concurrent positions fit cleanly
+  min_risk_reward_ratio: 1.5      # Reject poor asymmetric R:R setups
+  default_exchange_min_order_inr: 150.0  # CoinSwitch coinswitchx typical quote.min (overridden per symbol via /tradeInfo)
+
+portfolio_limits:
+  max_concurrent_positions: 2
+  daily_loss_limit_inr: 100.0     # Trigger kill switch if realized + unrealized daily loss >= ₹100
+  weekly_loss_limit_inr: 250.0    # Trigger kill switch if rolling 7-day / ISO week loss >= ₹250
+  max_portfolio_drawdown_pct: 0.10 # 10% hard drawdown emergency halt (₹500)
+
+kill_switch:
+  enabled: true
+  auto_trigger_on_daily_limit: true
+  auto_trigger_on_weekly_limit: true
+  auto_trigger_on_max_drawdown: true
+  require_manual_reset: true      # Prevents automated loops from bypassing a triggered kill switch

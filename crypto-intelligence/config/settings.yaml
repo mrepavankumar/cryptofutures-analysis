@@ -1,0 +1,45 @@
+# Global application settings for AI Crypto Intelligence & Autonomous Paper Trading System
+app:
+  name: "AI Crypto Intelligence & Autonomous Paper Trading System"
+  version: "0.1.0"
+  trading_mode: "PAPER_ONLY"      # Hard lock: live exchange execution is technically disabled
+  live_trading_enabled: false     # Must remain false unless separately implemented & approved
+  timezone: "Asia/Kolkata"
+  quote_currency: "INR"
+
+portfolio:
+  starting_capital_inr: 5000.0
+  default_maker_fee_pct: 0.002    # 0.20% conservative Spot maker estimate (updated from CoinSwitch /tradingFee when connected)
+  default_taker_fee_pct: 0.004    # 0.40% conservative Spot taker estimate
+  fee_gst_pct: 0.18               # 18% GST applied on Indian exchange trading fees
+  default_slippage_bps: 15.0      # 0.15% baseline slippage for INR spot books if depth unavailable
+  track_indian_tds_memo: true     # Informational 1% TDS sell-side memo for live-readiness awareness
+  indian_tds_rate_pct: 0.01
+
+market_data:
+  primary_provider: "coinswitch_spot"
+  primary_exchange: "coinswitchx"
+  fallback_provider: "binance_public"
+  fallback_fx_symbol: "USDT/INR"
+  fallback_usd_inr_rate: 84.5     # Fallback static FX only if live FX endpoint unreachable (explicitly flagged)
+  max_data_age_seconds: 600       # Reject quotes older than 10 minutes for execution decisions
+  request_timeout_seconds: 15.0
+  max_retries: 4
+  timeframes:
+    - "15m"
+    - "1h"
+    - "4h"
+    - "1d"
+
+llm:
+  provider: "rule_based_offline"  # Override via LLM_PROVIDER env var: gemini | openai_compatible | rule_based_offline
+  model: "gemini-2.5-flash"
+  temperature: 0.15
+  max_output_tokens: 2048
+  strict_evidence_grounding: true
+
+storage:
+  sqlite_db_path: "database/paper_trading.db"
+  processed_dir: "data/processed"
+  reports_dir: "reports"
+  logs_dir: "logs"

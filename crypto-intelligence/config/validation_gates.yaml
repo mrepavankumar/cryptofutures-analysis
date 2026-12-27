@@ -1,0 +1,27 @@
+# Independent Strategy Validation & Live-Readiness Gates (Agent 8)
+# A strategy must NEVER be promoted based on a single profitable week.
+# The 30-day paper-trading period is a minimum review gate, not proof of future profitability.
+
+backtest_gates:
+  min_historical_trades: 30
+  min_oos_trades: 15
+  min_walk_forward_windows: 3
+  min_positive_wf_window_ratio: 0.60   # At least 60% of walk-forward OOS windows must be positive net of costs
+  min_profit_factor_net: 1.20
+  min_expectancy_inr: 0.01             # Strictly positive expectancy after fees & slippage
+  max_drawdown_pct: 0.15               # 15% maximum acceptable historical drawdown
+  max_oos_degradation_ratio: 0.50      # OOS profit factor must not collapse by >50% vs In-Sample (overfitting check)
+
+paper_trading_gates:
+  min_consecutive_days: 30             # Mandatory 30-day minimum review gate
+  min_closed_paper_trades: 15          # Minimum statistical sample size in paper trading
+  min_paper_profit_factor_net: 1.15
+  min_paper_expectancy_inr: 0.01
+  max_paper_drawdown_pct: 0.08         # 8% max drawdown during paper evaluation
+  max_allowed_risk_breaches: 0         # Zero tolerance for risk-limit breaches
+  max_consecutive_losses_warn: 5
+
+discontinue_thresholds:
+  min_trades_before_reject: 15
+  reject_profit_factor_below: 0.85
+  reject_drawdown_above_pct: 0.12
