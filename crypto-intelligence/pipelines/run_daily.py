@@ -31,6 +31,7 @@ from database.connection import DatabaseManager
 from database.repositories import TradingRepository
 from pipelines.bootstrap import bootstrap_platform
 from pipelines.report_exporter import ReportExporter
+from pipelines.state_sync import hydrate_repository_from_git_state
 
 logger = logging.getLogger("crypto_intelligence.run_daily")
 
@@ -52,10 +53,12 @@ def run_daily_pipeline(
     )
 
     if repo is None:
-        bootstrap_platform()
         db = DatabaseManager(cfg.sqlite_path)
         db.initialize()
         repo = TradingRepository(db)
+        # Hydrate persisted Git paper state BEFORE bootstrap seeds an initial $100 snapshot
+        hydrate_repository_from_git_state(cfg, repo)
+        bootstrap_platform()
 
     mkt_router = router or MarketDataRouter.from_config(cfg, repo=repo)
 
@@ -131,7 +134,7 @@ def run_daily_pipeline(
         now=datetime.now(UTC),
     )
 
-    # 5. Export GitHub-ready Markdown, CSV, and JSON artifacts
+    # 5. Export GitHub-ready Markdown, CSV, JSON & continuous Git state sync
     exported: dict[str, Any] = {}
     if export_reports:
         exporter = ReportExporter(config=cfg, repo=repo)
@@ -143,6 +146,7 @@ def run_daily_pipeline(
             if cycle.fundamental_records
             else []
         )
+        state_sync_p = exporter.export_state_sync()
         exported = {
             "trade_history_csv": str(csv_p),
             "portfolio_state_json": str(port_p),
@@ -151,10 +155,14 @@ def run_daily_pipeline(
             "daily_md": str(daily_md),
             "daily_json": str(daily_json),
             "fundamental_mds": [str(p) for p in fund_paths],
+            "state_sync_json": str(state_sync_p),
         }
 
     summary = {
         "run_id": cycle.run_id,
+        "market_provider": mkt_router.status.provider_name,
+        "market_is_fallback": mkt_router.status.is_fallback,
+        "llm_provider": coordinator.llm.provider_name,
         "market_regime": cycle.market_report.market_regime.value,
         "monitored_symbols": sorted(tickers.keys()),
         "research_signals": len(cycle.research_signals),

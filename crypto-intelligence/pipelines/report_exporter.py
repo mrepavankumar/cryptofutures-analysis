@@ -162,6 +162,12 @@ class ReportExporter:
 
         return portfolio_path, signals_path, strat_cfg_path
 
+    def export_state_sync(self) -> Path:
+        """Export complete non-secret Git state snapshot for ephemeral runners and Streamlit Cloud."""
+        from pipelines.state_sync import export_git_state_snapshot
+
+        return export_git_state_snapshot(self.config, self.repo)
+
     # -----------------------------------------------------------------------
     # 2. Fundamental Research Markdown Reports
     # -----------------------------------------------------------------------

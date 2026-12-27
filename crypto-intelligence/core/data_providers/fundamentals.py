@@ -9,6 +9,7 @@ Strictly adheres to the anti-fabrication rule:
 from __future__ import annotations
 
 import logging
+import time
 from datetime import UTC, datetime
 from typing import Any
 
@@ -33,19 +34,50 @@ class CompositeFundamentalProvider(FundamentalDataProvider):
         coingecko_api_key: str | None = None,
         github_token: str | None = None,
         timeout_seconds: float = 15.0,
+        coingecko_min_interval_seconds: float | None = None,
         transport: httpx.BaseTransport | None = None,
     ) -> None:
         self._coingecko_api_key = coingecko_api_key
         self._github_token = github_token
         self._timeout = timeout_seconds
         self._transport = transport
+        # Polite free-tier pacing on live CoinGecko (zero delay when mock transport is used in tests)
+        if coingecko_min_interval_seconds is not None:
+            self._cg_interval = coingecko_min_interval_seconds
+        elif transport is not None:
+            self._cg_interval = 0.0
+        else:
+            self._cg_interval = 1.0 if coingecko_api_key else 2.6
+        self._last_cg_call: float = 0.0
 
-    def _get_json(self, url: str, headers: dict[str, str] | None = None, params: dict[str, Any] | None = None) -> Any:
-        with httpx.Client(timeout=self._timeout, transport=self._transport) as client:
-            resp = client.get(url, headers=headers, params=params)
-        if resp.status_code >= 400:
-            raise RuntimeError(f"HTTP {resp.status_code} from {url}: {resp.text[:160]}")
-        return resp.json()
+    def _get_json(
+        self,
+        url: str,
+        headers: dict[str, str] | None = None,
+        params: dict[str, Any] | None = None,
+        pace_coingecko: bool = False,
+    ) -> Any:
+        attempts = 2 if pace_coingecko else 1
+        for attempt in range(attempts):
+            if pace_coingecko and self._cg_interval > 0:
+                elapsed = time.monotonic() - self._last_cg_call
+                if elapsed < self._cg_interval:
+                    time.sleep(self._cg_interval - elapsed)
+                self._last_cg_call = time.monotonic()
+
+            with httpx.Client(timeout=self._timeout, transport=self._transport) as client:
+                resp = client.get(url, headers=headers, params=params)
+
+            if resp.status_code == 429 and pace_coingecko and attempt + 1 < attempts:
+                retry_raw = resp.headers.get("Retry-After")
+                wait_s = min(15.0, float(retry_raw)) if retry_raw and retry_raw.isdigit() else 6.0
+                if self._transport is None:
+                    time.sleep(wait_s)
+                continue
+            if resp.status_code >= 400:
+                raise RuntimeError(f"HTTP {resp.status_code} from {url}: {resp.text[:160]}")
+            return resp.json()
+        raise RuntimeError(f"Exhausted retries fetching {url}")
 
     def fetch_fundamentals(self, coin: WatchlistCoin) -> RawFundamentalSnapshot:
         now_utc = datetime.now(UTC)
@@ -81,6 +113,7 @@ class CompositeFundamentalProvider(FundamentalDataProvider):
                         "developer_data": "true",
                         "sparkline": "false",
                     },
+                    pace_coingecko=True,
                 )
                 md = cg.get("market_data", {})
                 market_cap_usd = _to_opt_float(md.get("market_cap", {}).get("usd"))
