@@ -232,9 +232,7 @@ class CompositeNewsProvider(NewsDataProvider):
                     summary_raw = str(entry.get("summary") or entry.get("description") or "")
                     clean_summary = re.sub(r"<[^>]+>", " ", summary_raw).strip()[:400]
 
-                    coin, label, score, catalyst, verification, manip = classify_news_text(
-                        title, clean_summary, coins
-                    )
+                    coin, label, score, catalyst, verification, manip = classify_news_text(title, clean_summary, coins)
                     news_id = hashlib.sha256(link.encode("utf-8")).hexdigest()[:16]
                     items.append(
                         NewsItem(
@@ -292,9 +290,7 @@ class CompositeNewsProvider(NewsDataProvider):
                 seen_urls.add(url)
                 pub_raw = post.get("published_at")
                 pub_dt = (
-                    datetime.fromisoformat(str(pub_raw).replace("Z", "+00:00")).astimezone(UTC)
-                    if pub_raw
-                    else now_utc
+                    datetime.fromisoformat(str(pub_raw).replace("Z", "+00:00")).astimezone(UTC) if pub_raw else now_utc
                 )
                 src = str(post.get("source", {}).get("title") or "CryptoPanic")
                 coin, label, score, catalyst, verification, manip = classify_news_text(title, "", coins)

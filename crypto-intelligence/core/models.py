@@ -241,9 +241,7 @@ class TradingSignal(BaseModel):
     @model_validator(mode="after")
     def enforce_multi_indicator_rule(self) -> TradingSignal:
         if self.action in (SignalAction.BUY, SignalAction.SELL) and len(self.indicators_used) < 2:
-            raise ValueError(
-                "BUY/SELL signals must be confirmed by at least 2 independent indicators/factors."
-            )
+            raise ValueError("BUY/SELL signals must be confirmed by at least 2 independent indicators/factors.")
         if self.action == SignalAction.BUY and self.entry_price and self.stop_loss:
             if self.stop_loss >= self.entry_price:
                 raise ValueError("For Spot BUY signals, stop_loss must be strictly below entry_price.")

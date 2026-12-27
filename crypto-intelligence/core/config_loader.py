@@ -264,10 +264,7 @@ def load_config(
     if credentials.coinswitch_exchange:
         market_section.primary_exchange = credentials.coinswitch_exchange
 
-    strategies_map = {
-        name: StrategyDefinition(**defn)
-        for name, defn in strategies_raw.get("strategies", {}).items()
-    }
+    strategies_map = {name: StrategyDefinition(**defn) for name, defn in strategies_raw.get("strategies", {}).items()}
     if len(strategies_map) < 5:
         raise ValueError(f"At least 5 strategies must be configured; found {len(strategies_map)}.")
 

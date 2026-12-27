@@ -764,9 +764,7 @@ class TradingRepository:
 
     def get_latest_portfolio_snapshot(self) -> PortfolioSnapshot | None:
         with self.db.transaction() as conn:
-            row = conn.execute(
-                "SELECT * FROM portfolio_snapshots ORDER BY timestamp DESC LIMIT 1"
-            ).fetchone()
+            row = conn.execute("SELECT * FROM portfolio_snapshots ORDER BY timestamp DESC LIMIT 1").fetchone()
         if row is None:
             return None
         return PortfolioSnapshot(

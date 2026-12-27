@@ -34,10 +34,7 @@ def test_fundamental_provider_collects_verified_sources_and_flags_unavailable() 
             return httpx.Response(
                 200,
                 json={
-                    "tvl": [
-                        {"date": i, "totalLiquidityUSD": 10_000_000_000.0 + (i * 200_000_000.0)}
-                        for i in range(10)
-                    ]
+                    "tvl": [{"date": i, "totalLiquidityUSD": 10_000_000_000.0 + (i * 200_000_000.0)} for i in range(10)]
                 },
             )
         if "api.github.com/repos/aave/aave-v3-core" in url:
