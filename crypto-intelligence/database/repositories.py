@@ -1097,3 +1097,156 @@ class TradingRepository:
             )
             for r in rows
         ]
+
+    # -----------------------------------------------------------------------
+    # 14. Aggregate Read Helpers (Agents, Dashboard & Exporters)
+    # -----------------------------------------------------------------------
+
+    def list_latest_market_prices(self) -> list[MarketPrice]:
+        """Return the single most recent MarketPrice row per symbol."""
+        with self.db.transaction() as conn:
+            rows = conn.execute(
+                """
+                SELECT mp.*
+                FROM market_prices mp
+                INNER JOIN (
+                    SELECT symbol, MAX(data_timestamp) AS max_ts
+                    FROM market_prices
+                    GROUP BY symbol
+                ) latest
+                ON mp.symbol = latest.symbol AND mp.data_timestamp = latest.max_ts
+                ORDER BY mp.quote_volume_24h_usdt DESC
+                """
+            ).fetchall()
+        seen: set[str] = set()
+        results: list[MarketPrice] = []
+        for row in rows:
+            sym = str(row["symbol"])
+            if sym in seen:
+                continue
+            seen.add(sym)
+            results.append(
+                MarketPrice(
+                    symbol=sym,
+                    exchange=row["exchange"],
+                    source=row["source"],
+                    is_fallback=bool(row["is_fallback"]),
+                    last_price=row["last_price"],
+                    mark_price=row["mark_price"],
+                    index_price=row["index_price"],
+                    bid_price=row["bid_price"],
+                    ask_price=row["ask_price"],
+                    open_24h=row["open_24h"],
+                    high_24h=row["high_24h"],
+                    low_24h=row["low_24h"],
+                    base_volume_24h=row["base_volume_24h"],
+                    quote_volume_24h_usdt=row["quote_volume_24h_usdt"],
+                    pct_change_24h=row["pct_change_24h"],
+                    funding_rate_8h=row["funding_rate_8h"],
+                    next_funding_time=_parse_dt(row["next_funding_time"]) if row["next_funding_time"] else None,
+                    open_interest_usdt=row["open_interest_usdt"],
+                    data_timestamp=_parse_dt(row["data_timestamp"]),
+                    fetched_at=_parse_dt(row["fetched_at"]),
+                )
+            )
+        return results
+
+    def list_latest_fundamentals(self) -> list[FundamentalRecord]:
+        """Return the most recent FundamentalRecord per coin sorted by score descending."""
+        with self.db.transaction() as conn:
+            rows = conn.execute(
+                """
+                SELECT fr.*
+                FROM fundamental_research fr
+                INNER JOIN (
+                    SELECT coin, MAX(as_of_date) AS max_dt
+                    FROM fundamental_research
+                    GROUP BY coin
+                ) latest
+                ON fr.coin = latest.coin AND fr.as_of_date = latest.max_dt
+                ORDER BY fr.fundamental_score DESC
+                """
+            ).fetchall()
+        return [
+            FundamentalRecord(
+                research_id=row["research_id"],
+                coin=row["coin"],
+                symbol=row["symbol"],
+                as_of_date=row["as_of_date"],
+                market_cap_usd=row["market_cap_usd"],
+                fdv_usd=row["fdv_usd"],
+                circulating_supply=row["circulating_supply"],
+                total_supply=row["total_supply"],
+                max_supply=row["max_supply"],
+                mcap_fdv_ratio=row["mcap_fdv_ratio"],
+                token_unlock_status=row["token_unlock_status"],
+                dev_activity_score=row["dev_activity_score"],
+                tvl_usd=row["tvl_usd"],
+                ecosystem_notes=row["ecosystem_notes"],
+                token_utility_notes=row["token_utility_notes"],
+                category=FundamentalCategory(row["category"]),
+                fundamental_score=row["fundamental_score"],
+                catalysts=json.loads(row["catalysts_json"]),
+                red_flags=json.loads(row["red_flags_json"]),
+                severe_red_flag=bool(row["severe_red_flag"]),
+                sources=[SourceCitation(**s) for s in json.loads(row["sources_json"])],
+                summary=row["summary"],
+                created_at=_parse_dt(row["created_at"]),
+            )
+            for row in rows
+        ]
+
+    def list_daily_reports(self, limit: int = 30) -> list[DailyReportRecord]:
+        with self.db.transaction() as conn:
+            rows = conn.execute(
+                "SELECT * FROM daily_reports ORDER BY report_date DESC LIMIT ?",
+                (limit,),
+            ).fetchall()
+        return [
+            DailyReportRecord(
+                report_date=r["report_date"],
+                market_regime=MarketRegime(r["market_regime"]),
+                top_coins=json.loads(r["top_coins_json"]),
+                summary_md_path=r["summary_md_path"],
+                metrics=json.loads(r["metrics_json"]),
+                created_at=_parse_dt(r["created_at"]),
+            )
+            for r in rows
+        ]
+
+    def count_consecutive_paper_days(self) -> int:
+        """Count longest consecutive trailing UTC days with recorded paper-trading snapshots or trades."""
+        with self.db.transaction() as conn:
+            rows = conn.execute(
+                """
+                SELECT DISTINCT substr(timestamp, 1, 10) AS day FROM portfolio_snapshots
+                UNION
+                SELECT DISTINCT substr(exit_timestamp, 1, 10) AS day FROM closed_positions
+                ORDER BY day DESC
+                """
+            ).fetchall()
+        dates = [datetime.strptime(str(r["day"]), "%Y-%m-%d").date() for r in rows if r["day"]]
+        if not dates:
+            return 0
+        streak = 1
+        for prev_d, curr_d in zip(dates, dates[1:], strict=False):
+            if (prev_d - curr_d).days == 1:
+                streak += 1
+            else:
+                break
+        return streak
+
+    def count_risk_limit_breaches(self) -> int:
+        """Count kill-switch activation events recorded in snapshots or risk agent decisions."""
+        with self.db.transaction() as conn:
+            snap_row = conn.execute(
+                "SELECT COUNT(DISTINCT kill_switch_reason) AS cnt FROM portfolio_snapshots "
+                "WHERE kill_switch_active = 1 AND kill_switch_reason IS NOT NULL AND kill_switch_reason != ''"
+            ).fetchone()
+            dec_row = conn.execute(
+                "SELECT COUNT(*) AS cnt FROM agent_decisions "
+                "WHERE agent_name = 'RiskManagementAgent' AND reasoning LIKE '%Kill switch active%'"
+            ).fetchone()
+        snap_cnt = int(snap_row["cnt"]) if snap_row is not None else 0
+        dec_cnt = int(dec_row["cnt"]) if dec_row is not None else 0
+        return max(snap_cnt, 1 if dec_cnt > 0 else 0)

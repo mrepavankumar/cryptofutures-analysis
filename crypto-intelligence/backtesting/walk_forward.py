@@ -245,3 +245,16 @@ def _compute_robustness_score(
     raw_score = pf_pts + exp_pts + wf_pts + dd_pts + sample_pts
     penalty = min(25.0, max(0.0, (degradation - 0.25) * 40.0))
     return max(0.0, min(100.0, raw_score - penalty))
+
+
+def rank_strategies_by_robustness(reports: list[WalkForwardReport]) -> list[WalkForwardReport]:
+    """Rank walk-forward reports by OOS durability (never solely by highest raw return)."""
+    return sorted(
+        reports,
+        key=lambda r: (
+            r.robustness_score,
+            r.out_of_sample_metrics.profit_factor,
+            -r.out_of_sample_metrics.max_drawdown_pct,
+        ),
+        reverse=True,
+    )
