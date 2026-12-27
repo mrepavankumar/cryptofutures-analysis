@@ -1,0 +1,72 @@
+name: Autonomous 4h / Daily Crypto Futures Paper Pipeline
+
+on:
+  schedule:
+    # Runs every 4 hours aligned with 4h candle closes (00:05, 04:05, 08:05, 12:05, 16:05, 20:05 UTC)
+    - cron: "5 */4 * * *"
+  workflow_dispatch:
+    inputs:
+      refresh_fundamentals:
+        description: "Force refresh CoinGecko/DefiLlama/GitHub fundamental research"
+        required: false
+        default: "true"
+        type: choice
+        options: ["true", "false"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-paper-pipeline
+  cancel-in-progress: false
+
+jobs:
+  run-paper-cycle:
+    runs-on: ubuntu-latest
+    env:
+      TRADING_MODE: PAPER_ONLY
+      COINSWITCH_API_KEY: ${{ secrets.COINSWITCH_API_KEY }}
+      COINSWITCH_SECRET_KEY: ${{ secrets.COINSWITCH_SECRET_KEY }}
+      COINSWITCH_EXCHANGE: EXCHANGE_2
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
+      CRYPTOPANIC_API_KEY: ${{ secrets.CRYPTOPANIC_API_KEY }}
+      GITHUB_RESEARCH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: crypto-intelligence/requirements.txt
+
+      - name: Install dependencies
+        working-directory: crypto-intelligence
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run 9-Agent Autonomous Paper Trading Cycle (PAPER_ONLY)
+        working-directory: crypto-intelligence
+        run: |
+          HOUR_UTC=$(date -u +%H)
+          FLAGS=""
+          if [ "$HOUR_UTC" = "00" ] || [ "${{ github.event.inputs.refresh_fundamentals }}" = "true" ]; then
+            FLAGS="--refresh-fundamentals"
+          fi
+          python3 -m pipelines.run_daily $FLAGS
+
+      - name: Commit generated Markdown, CSV & JSON reports (never secrets or SQLite DB)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add crypto-intelligence/reports/ crypto-intelligence/data/processed/
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(reports): automated 4h/daily crypto futures paper-trading reports [skip ci]"
+            git push
+          else
+            echo "No new report changes to commit."
+          fi

@@ -1,0 +1,48 @@
+name: CI — Lint, Type Check & Test Suite
+
+on:
+  push:
+    branches: ["main", "feat/**"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: crypto-intelligence
+    env:
+      TRADING_MODE: PAPER_ONLY
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: crypto-intelligence/requirements.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Ruff lint & format check
+        run: |
+          ruff check .
+          ruff format --check .
+
+      - name: Static type checking (mypy)
+        run: |
+          mypy core database strategies backtesting paper_trading agents pipelines dashboard
+
+      - name: Run unit & integration tests
+        run: |
+          pytest -v
+
+      - name: Verify database bootstrap ($100 USDT PAPER_ONLY)
+        run: |
+          python3 -m pipelines.bootstrap
