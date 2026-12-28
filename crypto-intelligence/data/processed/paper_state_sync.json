@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "exported_at_utc": "2026-12-27T23:44:23.036615+00:00",
+  "exported_at_utc": "2026-12-28T03:08:39.564857+00:00",
   "trading_mode": "PAPER_ONLY",
   "instrument_type": "USDT_PERPETUAL_FUTURES",
   "quote_currency": "USDT",
@@ -1184,6 +1184,31 @@
     }
   ],
   "recent_decisions": [
+    {
+      "decision_id": "dec-1378464019aa45",
+      "run_id": "weekly-20261228T030839Z-9538da",
+      "symbol": "PORTFOLIO",
+      "agent_name": "PerformanceAuditorAgent",
+      "decision": "PERFORMANCE_AUDIT_COMPLETE",
+      "confidence": 1.0,
+      "disagreement_flag": false,
+      "disagreement_details": null,
+      "reasoning": "Independent Audit (1d paper streak, 0 risk breaches): Equity=$100.00 USDT (Net $+0.0000 USDT), Closed trades=0, PF=0.00, MaxDD=0.00%. Discontinue=0, NeedsTesting=5, ExtendedPaper=0, ManualReviewEligible=0.",
+      "evidence": {
+        "consecutive_days": 1,
+        "risk_breaches": 0,
+        "best_strategy": null,
+        "worst_strategy": null,
+        "decisions": {
+          "btc_regime_altcoin": "NEEDS MORE TESTING",
+          "ema_trend_following": "NEEDS MORE TESTING",
+          "momentum_trading": "NEEDS MORE TESTING",
+          "rsi_mean_reversion": "NEEDS MORE TESTING",
+          "volume_confirmed_breakout": "NEEDS MORE TESTING"
+        }
+      },
+      "created_at": "2026-12-28T03:08:39.524451Z"
+    },
     {
       "decision_id": "dec-e41ad61bceef44",
       "run_id": "run-20261227T234420Z-7da8b5",
@@ -2702,5 +2727,36 @@
       "created_at": "2026-12-27T23:44:23.017034Z"
     }
   ],
-  "weekly_reports": []
+  "weekly_reports": [
+    {
+      "iso_week": "2026-W53",
+      "start_date": "2026-12-22",
+      "end_date": "2026-12-28",
+      "starting_balance_usdt": 100.0,
+      "ending_balance_usdt": 100.0,
+      "total_pnl_usdt": 0.0,
+      "profitable_trades": 0,
+      "losing_trades": 0,
+      "best_strategy": null,
+      "worst_strategy": null,
+      "max_drawdown_pct": 0.0,
+      "validation_decisions": {
+        "btc_regime_altcoin": "NEEDS MORE TESTING",
+        "ema_trend_following": "NEEDS MORE TESTING",
+        "momentum_trading": "NEEDS MORE TESTING",
+        "rsi_mean_reversion": "NEEDS MORE TESTING",
+        "volume_confirmed_breakout": "NEEDS MORE TESTING"
+      },
+      "lessons_learned": [
+        "Zero closed paper trades in this evaluation window; capital preservation rules avoided forcing low-edge setups."
+      ],
+      "next_week_priorities": [
+        "Continue collecting 4h/1d market data and verify multi-agent signal alignment across all 5 strategies.",
+        "Expand walk-forward & OOS testing for strategies needing more evidence: btc_regime_altcoin, ema_trend_following, momentum_trading.",
+        "Maintain continuous paper-trading telemetry (1/30 consecutive days completed; 30 days is a minimum review gate, not proof of profitability)."
+      ],
+      "report_md_path": "reports/weekly/2026-W53.md",
+      "created_at": "2026-12-28T03:08:39.550220Z"
+    }
+  ]
 }
