@@ -286,10 +286,12 @@ def test_coinswitch_all_tickers_falls_back_to_per_symbol_futures_ticker_on_404()
 def test_gemini_auto_enables_when_api_key_set_unless_overridden() -> None:
     prev_key = os.environ.pop("GEMINI_API_KEY", None)
     prev_prov = os.environ.pop("LLM_PROVIDER", None)
+    prev_model = os.environ.pop("LLM_MODEL", None)
     try:
         os.environ["GEMINI_API_KEY"] = "test-gemini-key-123456"
         cfg_auto = load_config()
         assert cfg_auto.llm.provider == "gemini"
+        assert cfg_auto.llm.model == "gemini-3.5-flash-lite"
 
         os.environ["LLM_PROVIDER"] = "rule_based_offline"
         cfg_override = load_config()
@@ -301,15 +303,87 @@ def test_gemini_auto_enables_when_api_key_set_unless_overridden() -> None:
             os.environ["GEMINI_API_KEY"] = prev_key
         if prev_prov is not None:
             os.environ["LLM_PROVIDER"] = prev_prov
+        if prev_model is not None:
+            os.environ["LLM_MODEL"] = prev_model
 
 
-def test_coingecko_retries_once_on_http_429() -> None:
+def test_coinswitch_ticker_parses_alternate_volume_and_open_pct_fields() -> None:
+    pub_hex, priv_hex = _gen_ed25519_hex()
+    now_ms = int(time.time() * 1000)
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/trade/api/v2/futures/ticker":
+            return httpx.Response(
+                200,
+                json={
+                    "data": {
+                        "ETHUSDT": {
+                            "symbol": "ETHUSDT",
+                            "last_price": "2200.0",
+                            "open_24h": "2000.0",
+                            "turnover": "540000000",
+                            "funding_rate": "0.0001",
+                            "timestamp": now_ms,
+                        }
+                    }
+                },
+            )
+        return httpx.Response(404)
+
+    client = CoinSwitchFuturesClient(
+        api_key=pub_hex,
+        secret_key=priv_hex,
+        min_request_interval_seconds=0.0,
+        transport=httpx.MockTransport(handler),
+    )
+    ticker = client.get_ticker("ETHUSDT", "EXCHANGE_2")
+    assert ticker.quote_volume_24h_usdt == 540_000_000.0
+    assert ticker.pct_change_24h == 10.0
+
+
+def test_enrich_ticker_from_candles_backfills_missing_volume_and_pct() -> None:
+    from core.models import Candle
+    from pipelines.run_daily import _enrich_ticker_from_candles
+
+    now = datetime(2026, 12, 28, 12, 0, tzinfo=UTC)
+    raw_ticker = MarketPrice(
+        symbol="BTCUSDT",
+        exchange="EXCHANGE_2",
+        source="coinswitch_futures",
+        last_price=55_000.0,
+        quote_volume_24h_usdt=0.0,
+        pct_change_24h=None,
+        data_timestamp=now,
+    )
+    bars_1h = [
+        Candle(
+            symbol="BTCUSDT",
+            exchange="EXCHANGE_2",
+            source="coinswitch_futures",
+            timeframe="1h",
+            open_time=now - timedelta(hours=24 - i),
+            open=50_000.0 if i == 0 else 52_000.0,
+            high=55_500.0,
+            low=49_900.0,
+            close=55_000.0,
+            volume=100.0,
+            quote_volume_usdt=5_000_000.0,
+        )
+        for i in range(24)
+    ]
+    enriched = _enrich_ticker_from_candles(raw_ticker, {"1h": bars_1h})
+    assert enriched.quote_volume_24h_usdt == 120_000_000.0
+    assert enriched.pct_change_24h == 10.0
+    assert enriched.open_24h == 50_000.0
+
+
+def test_coingecko_retries_multiple_times_on_http_429() -> None:
     calls = {"cg": 0}
 
     def handler(request: httpx.Request) -> httpx.Response:
         if "coingecko.com" in str(request.url):
             calls["cg"] += 1
-            if calls["cg"] == 1:
+            if calls["cg"] < 3:
                 return httpx.Response(429, headers={"Retry-After": "1"}, json={"status": {"error_code": 429}})
             return httpx.Response(
                 200,
@@ -331,5 +405,5 @@ def test_coingecko_retries_once_on_http_429() -> None:
     snap = provider.fetch_fundamentals(
         WatchlistCoin(symbol="LINKUSDT", base="LINK", sector="Oracle", coingecko_id="chainlink")
     )
-    assert calls["cg"] == 2
+    assert calls["cg"] == 3
     assert snap.market_cap_usd == 20_000_000_000

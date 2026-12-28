@@ -109,8 +109,18 @@ def scan_liquid_futures_universe(
                 continue
 
         vol_24h = ticker.quote_volume_24h_usdt
+        pct_24h = ticker.pct_change_24h
         try:
-            avg_7d = compute_7d_avg_daily_volume_usdt(router, sym, lookback_days=lookback)
+            daily_candles = router.get_candles(sym, timeframe="1d", limit=lookback + 1, persist=False)
+            recent = daily_candles[-lookback:] if daily_candles else []
+            daily_vols = [
+                (c.quote_volume_usdt if c.quote_volume_usdt is not None else c.volume * c.close) for c in recent
+            ]
+            avg_7d = sum(daily_vols) / len(daily_vols) if daily_vols else 0.0
+            if vol_24h <= 0.0 and daily_vols:
+                vol_24h = daily_vols[-1]
+            if pct_24h is None and recent and recent[-1].open > 0:
+                pct_24h = round(((ticker.last_price - recent[-1].open) / recent[-1].open) * 100.0, 2)
         except DataProviderError:
             avg_7d = 0.0
 
@@ -132,7 +142,7 @@ def scan_liquid_futures_universe(
                 passed_dual_liquidity_gate=passed,
                 last_price=ticker.last_price,
                 funding_rate_8h=ticker.funding_rate_8h,
-                pct_change_24h=ticker.pct_change_24h,
+                pct_change_24h=pct_24h,
                 rejection_reason=reason,
             )
         )

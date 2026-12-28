@@ -96,3 +96,20 @@ flowchart TD
 | 13 | `daily_reports` | Metadata index for exported daily Markdown/JSON reports |
 | 14 | `weekly_reports` | Metadata index for exported weekly audit Markdown/JSON/PDF reports |
 | 15 | `agent_decisions` | Full explainability trace across Agents 1–9 including explicit `disagreement_flag` & `disagreement_details` |
+
+---
+
+## 4. Cloud State Continuity, Streamlit Cloud & Live API Resilience
+
+1. **Git-Backed Continuous State Sync ([`pipelines/state_sync.py`](../pipelines/state_sync.py)):**
+   - Ephemeral GitHub Actions runners and Streamlit Community Cloud instances do not share a persistent local `.db` file.
+   - Before every pipeline or dashboard startup, `hydrate_repository_from_git_state()` restores SQLite idempotently from `data/processed/paper_state_sync.json` (preserving portfolio snapshots, open positions, closed trades, signals, agent decisions, fundamentals, and Kill Switch state across runs).
+   - After every 4h/daily and weekly cycle, `export_git_state_snapshot()` writes the updated snapshot back to `data/processed/paper_state_sync.json` for automated Git commits.
+2. **Streamlit Community Cloud Dashboard ([`dashboard/app.py`](../dashboard/app.py)):**
+   - Root `requirements.txt` delegates to `crypto-intelligence/requirements.txt` and `dashboard/app.py` bridges `st.secrets` into environment variables so the 8-section dashboard can be hosted directly from GitHub (`main` branch).
+   - Includes a live **Run 9-Agent Paper Cycle Now** control alongside the automated 4h GitHub Actions schedule.
+3. **LLM & Data Provider Resilience:**
+   - When `GEMINI_API_KEY` is configured (and `LLM_PROVIDER` is not explicitly overridden), `load_config()` automatically activates Google Gemini (`gemini-3.5-flash-lite`) with deterministic offline fallback on any API error.
+   - CoinSwitch PRO Futures v2 (`EXCHANGE_2`) falls back cleanly from bulk all-pairs ticker to per-symbol `/trade/api/v2/futures/ticker`, and backfills 24h quote volume and 24h % change from live `1h`/`1d` candles if omitted by the REST ticker.
+   - Unauthenticated CoinGecko fundamental requests use polite 6.5s pacing and up to 4 progressive-backoff retries on HTTP 429.
+

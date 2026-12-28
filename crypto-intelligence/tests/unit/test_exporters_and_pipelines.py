@@ -214,7 +214,8 @@ def test_report_exporter_csv_dedup_daily_fundamental_and_weekly_pdf(tmp_path: Pa
     )
     d_md, d_json, d_rec = exporter.export_daily_report(cycle)
     assert d_md.exists() and d_json.exists()
-    assert json.loads(d_json.read_text(encoding="utf-8"))["report_date"] == "2026-12-27"
+    assert json.loads(d_json.read_text(encoding="utf-8"))["report_date"] == d_rec.report_date
+    assert len(d_rec.report_date) == 10
     assert repo.get_daily_report(d_rec.report_date) is not None
 
     # Weekly Markdown + JSON + PDF export

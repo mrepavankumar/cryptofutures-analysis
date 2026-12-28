@@ -47,7 +47,7 @@ class CompositeFundamentalProvider(FundamentalDataProvider):
         elif transport is not None:
             self._cg_interval = 0.0
         else:
-            self._cg_interval = 1.0 if coingecko_api_key else 2.6
+            self._cg_interval = 1.0 if coingecko_api_key else 6.5
         self._last_cg_call: float = 0.0
 
     def _get_json(
@@ -57,7 +57,7 @@ class CompositeFundamentalProvider(FundamentalDataProvider):
         params: dict[str, Any] | None = None,
         pace_coingecko: bool = False,
     ) -> Any:
-        attempts = 2 if pace_coingecko else 1
+        attempts = 4 if pace_coingecko else 1
         for attempt in range(attempts):
             if pace_coingecko and self._cg_interval > 0:
                 elapsed = time.monotonic() - self._last_cg_call
@@ -70,7 +70,7 @@ class CompositeFundamentalProvider(FundamentalDataProvider):
 
             if resp.status_code == 429 and pace_coingecko and attempt + 1 < attempts:
                 retry_raw = resp.headers.get("Retry-After")
-                wait_s = min(15.0, float(retry_raw)) if retry_raw and retry_raw.isdigit() else 6.0
+                wait_s = min(30.0, float(retry_raw)) if retry_raw and retry_raw.isdigit() else 12.0 * (attempt + 1)
                 if self._transport is None:
                     time.sleep(wait_s)
                 continue

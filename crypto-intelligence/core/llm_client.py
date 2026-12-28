@@ -58,7 +58,7 @@ class GeminiLLMClient(BaseLLMClient):
     def __init__(
         self,
         api_key: str,
-        model: str = "gemini-2.5-flash",
+        model: str = "gemini-3.5-flash-lite",
         temperature: float = 0.15,
         max_output_tokens: int = 1024,
     ) -> None:
