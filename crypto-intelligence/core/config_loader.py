@@ -107,7 +107,7 @@ class MarketDataSettings(BaseModel):
 
 class LLMSettings(BaseModel):
     provider: str = "rule_based_offline"
-    model: str = "gemini-2.5-flash"
+    model: str = "gemini-3.5-flash-lite"
     temperature: float = Field(default=0.15, ge=0.0, le=1.0)
     max_output_tokens: int = Field(default=2048, gt=0)
     strict_evidence_grounding: bool = True

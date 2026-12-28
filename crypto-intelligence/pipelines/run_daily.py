@@ -36,6 +36,47 @@ from pipelines.state_sync import hydrate_repository_from_git_state
 logger = logging.getLogger("crypto_intelligence.run_daily")
 
 
+def _enrich_ticker_from_candles(ticker: MarketPrice, tf_map: dict[str, list[Candle]]) -> MarketPrice:
+    """Backfill 24h quote volume and 24h % change from 1h/1d candles when the REST ticker omits them."""
+    updates: dict[str, Any] = {}
+    bars_1h = tf_map.get("1h") or []
+    bars_1d = tf_map.get("1d") or []
+
+    if ticker.quote_volume_24h_usdt <= 0.0:
+        if len(bars_1h) >= 24:
+            window = bars_1h[-24:]
+            quote_vol = sum(
+                (b.quote_volume_usdt if b.quote_volume_usdt is not None else b.volume * b.close) for b in window
+            )
+            base_vol = sum(b.volume for b in window)
+            if quote_vol > 0:
+                updates["quote_volume_24h_usdt"] = round(quote_vol, 2)
+                if ticker.base_volume_24h <= 0.0 and base_vol > 0:
+                    updates["base_volume_24h"] = round(base_vol, 6)
+        elif bars_1d:
+            latest = bars_1d[-1]
+            quote_vol = (
+                latest.quote_volume_usdt if latest.quote_volume_usdt is not None else latest.volume * latest.close
+            )
+            if quote_vol > 0:
+                updates["quote_volume_24h_usdt"] = round(quote_vol, 2)
+                if ticker.base_volume_24h <= 0.0 and latest.volume > 0:
+                    updates["base_volume_24h"] = round(latest.volume, 6)
+
+    if ticker.pct_change_24h is None:
+        ref_open: float | None = None
+        if len(bars_1h) >= 24 and bars_1h[-24].open > 0:
+            ref_open = bars_1h[-24].open
+        elif bars_1d and bars_1d[-1].open > 0:
+            ref_open = bars_1d[-1].open
+        if ref_open is not None and ref_open > 0:
+            updates["pct_change_24h"] = round(((ticker.last_price - ref_open) / ref_open) * 100.0, 4)
+            if ticker.open_24h is None:
+                updates["open_24h"] = ref_open
+
+    return ticker.model_copy(update=updates) if updates else ticker
+
+
 def run_daily_pipeline(
     config: PlatformConfig | None = None,
     repo: TradingRepository | None = None,
@@ -109,6 +150,10 @@ def run_daily_pipeline(
                     tf_map[tf] = cached_bars
         if tf_map:
             candles_by_sym_tf[sym] = tf_map
+            enriched = _enrich_ticker_from_candles(tickers[sym], tf_map)
+            if enriched is not tickers[sym]:
+                tickers[sym] = enriched
+                repo.upsert_market_price(enriched)
 
         try:
             ob = mkt_router.get_order_book(sym)

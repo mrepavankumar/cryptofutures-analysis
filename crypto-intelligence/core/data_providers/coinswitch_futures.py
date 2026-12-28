@@ -124,6 +124,7 @@ class CoinSwitchFuturesClient(MarketDataProvider):
         self._transport = transport
         self._clock_offset_ms: int = 0
         self._last_request_monotonic: float = 0.0
+        self._logged_missing_vol_keys: bool = False
 
     def _throttle(self) -> None:
         if self._min_request_interval <= 0:
@@ -324,12 +325,61 @@ class CoinSwitchFuturesClient(MarketDataProvider):
         index_raw = raw.get("index_price") or raw.get("i")
         bid_raw = raw.get("bid_price") or raw.get("bidPrice") or raw.get("b")
         ask_raw = raw.get("ask_price") or raw.get("askPrice") or raw.get("a")
-        open_raw = raw.get("open_price") or raw.get("openPrice") or raw.get("o")
-        high_raw = raw.get("high_price") or raw.get("highPrice") or raw.get("h")
-        low_raw = raw.get("low_price") or raw.get("lowPrice") or raw.get("l")
-        base_vol = float(raw.get("base_volume") or raw.get("baseVolume") or raw.get("bv") or 0.0)
-        quote_vol = float(raw.get("quote_volume") or raw.get("quoteVolume") or raw.get("qv") or (base_vol * last_price))
-        pct_raw = raw.get("percentage_change") or raw.get("percentageChange") or raw.get("P")
+        open_raw = (
+            raw.get("open_price") or raw.get("openPrice") or raw.get("open") or raw.get("open_24h") or raw.get("o")
+        )
+        high_raw = raw.get("high_price") or raw.get("highPrice") or raw.get("high") or raw.get("h")
+        low_raw = raw.get("low_price") or raw.get("lowPrice") or raw.get("low") or raw.get("l")
+        base_vol = float(
+            raw.get("base_volume")
+            or raw.get("baseVolume")
+            or raw.get("volume")
+            or raw.get("volume_24h")
+            or raw.get("volume24h")
+            or raw.get("vol")
+            or raw.get("bv")
+            or raw.get("v")
+            or 0.0
+        )
+        quote_vol = float(
+            raw.get("quote_volume")
+            or raw.get("quoteVolume")
+            or raw.get("quote_volume_24h")
+            or raw.get("quoteVolume24h")
+            or raw.get("turnover")
+            or raw.get("turnover_24h")
+            or raw.get("volume_usdt")
+            or raw.get("qv")
+            or raw.get("q")
+            or (base_vol * last_price)
+        )
+        pct_raw: Any = None
+        for pct_key in (
+            "percentage_change",
+            "percentageChange",
+            "price_change_percent",
+            "priceChangePercent",
+            "change_24h",
+            "change_percentage",
+            "pct_change",
+            "P",
+        ):
+            if raw.get(pct_key) is not None and raw.get(pct_key) != "":
+                pct_raw = raw.get(pct_key)
+                break
+        if pct_raw is None and open_raw is not None:
+            open_val = float(open_raw)
+            if open_val > 0:
+                pct_raw = round(((last_price - open_val) / open_val) * 100.0, 4)
+
+        if (quote_vol <= 0.0 or pct_raw is None) and not getattr(self, "_logged_missing_vol_keys", False):
+            self._logged_missing_vol_keys = True
+            logger.info(
+                "CoinSwitch Futures ticker for %s missing volume/pct fields; observed keys=%s",
+                symbol,
+                sorted(raw.keys()),
+            )
+
         funding_raw = raw.get("funding_rate") if raw.get("funding_rate") is not None else raw.get("r")
         next_fund_raw = raw.get("next_funding_timestamp") or raw.get("T")
         oi_usdt_raw = raw.get("open_interest_value") or raw.get("oiv")

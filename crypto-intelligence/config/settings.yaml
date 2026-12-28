@@ -35,7 +35,7 @@ market_data:
 
 llm:
   provider: "rule_based_offline"  # Override via LLM_PROVIDER env var: gemini | openai_compatible | rule_based_offline
-  model: "gemini-2.5-flash"
+  model: "gemini-3.5-flash-lite"
   temperature: 0.15
   max_output_tokens: 2048
   strict_evidence_grounding: true
