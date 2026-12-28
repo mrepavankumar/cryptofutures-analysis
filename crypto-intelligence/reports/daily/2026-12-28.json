@@ -1,202 +1,103 @@
 {
   "report_date": "2026-12-28",
-  "run_id": "run-20261228T060319Z-66cdc0",
-  "completed_at_utc": "2026-12-28T06:03:21.630661+00:00",
-  "market_regime": "BULLISH",
-  "btc_regime": "BULLISH",
-  "eth_regime": "BULLISH",
-  "breadth_positive_pct": 50.0,
+  "run_id": "run-20261228T185519Z-13dac4",
+  "completed_at_utc": "2026-12-28T18:55:26.423559+00:00",
+  "market_regime": "SIDEWAYS",
+  "btc_regime": "SIDEWAYS",
+  "eth_regime": "SIDEWAYS",
+  "breadth_positive_pct": 0.0,
   "top_10_coins": [
-    {
-      "symbol": "BTCUSDT",
-      "sector": "Layer-1 / Store of Value",
-      "last_price": 48437.9,
-      "pct_change_24h": 0.0,
-      "quote_volume_24h_usdt": 0.0,
-      "funding_rate_8h_bps": -0.04,
-      "investigation_score": 15.0
-    },
     {
       "symbol": "ETHUSDT",
       "sector": "Layer-1 Smart Contracts",
-      "last_price": 1557.76,
-      "pct_change_24h": 0.0,
-      "quote_volume_24h_usdt": 0.0,
-      "funding_rate_8h_bps": 0.15,
-      "investigation_score": 15.0
+      "last_price": 1539.3,
+      "pct_change_24h": -4.35,
+      "quote_volume_24h_usdt": 1667605355.47,
+      "funding_rate_8h_bps": 0.38,
+      "investigation_score": 53.25
     },
     {
-      "symbol": "SOLUSDT",
-      "sector": "Layer-1 Smart Contracts",
-      "last_price": 59.16,
-      "pct_change_24h": 0.0,
-      "quote_volume_24h_usdt": 0.0,
-      "funding_rate_8h_bps": 0.11,
-      "investigation_score": 15.0
+      "symbol": "BTCUSDT",
+      "sector": "Layer-1 / Store of Value",
+      "last_price": 48409.1,
+      "pct_change_24h": -3.02,
+      "quote_volume_24h_usdt": 4569260116.96,
+      "funding_rate_8h_bps": 0.0,
+      "investigation_score": 49.17
     },
     {
       "symbol": "XRPUSDT",
       "sector": "Payments / Settlement",
-      "last_price": 0.7799,
-      "pct_change_24h": 0.0,
-      "quote_volume_24h_usdt": 0.0,
+      "last_price": 0.7618,
+      "pct_change_24h": -5.24,
+      "quote_volume_24h_usdt": 169519839.18,
+      "funding_rate_8h_bps": -0.09,
+      "investigation_score": 37.49
+    },
+    {
+      "symbol": "SOLUSDT",
+      "sector": "Layer-1 Smart Contracts",
+      "last_price": 58.98,
+      "pct_change_24h": -1.9,
+      "quote_volume_24h_usdt": 276928136.66,
       "funding_rate_8h_bps": 1.0,
-      "investigation_score": 15.0
-    },
-    {
-      "symbol": "BNBUSDT",
-      "sector": "Exchange / Layer-1 Ecosystem",
-      "last_price": 459.14,
-      "pct_change_24h": 0.0,
-      "quote_volume_24h_usdt": 0.0,
-      "funding_rate_8h_bps": 0.71,
-      "investigation_score": 15.0
-    },
-    {
-      "symbol": "LINKUSDT",
-      "sector": "Oracle / Infrastructure",
-      "last_price": 7.612,
-      "pct_change_24h": 0.0,
-      "quote_volume_24h_usdt": 0.0,
-      "funding_rate_8h_bps": -0.31,
-      "investigation_score": 15.0
-    },
-    {
-      "symbol": "AVAXUSDT",
-      "sector": "Layer-1 Smart Contracts",
-      "last_price": 5.62,
-      "pct_change_24h": 0.0,
-      "quote_volume_24h_usdt": 0.0,
-      "funding_rate_8h_bps": 0.57,
-      "investigation_score": 15.0
-    },
-    {
-      "symbol": "SUIUSDT",
-      "sector": "Layer-1 Move Smart Contracts",
-      "last_price": 0.5572,
-      "pct_change_24h": 0.0,
-      "quote_volume_24h_usdt": 0.0,
-      "funding_rate_8h_bps": 0.81,
-      "investigation_score": 15.0
-    },
-    {
-      "symbol": "AAVEUSDT",
-      "sector": "DeFi Lending",
-      "last_price": 93.57,
-      "pct_change_24h": 0.0,
-      "quote_volume_24h_usdt": 0.0,
-      "funding_rate_8h_bps": -1.12,
-      "investigation_score": 15.0
-    },
-    {
-      "symbol": "ADAUSDT",
-      "sector": "Layer-1 Smart Contracts",
-      "last_price": 0.1238,
-      "pct_change_24h": 0.0,
-      "quote_volume_24h_usdt": 0.0,
-      "funding_rate_8h_bps": -1.13,
-      "investigation_score": 15.0
+      "investigation_score": 31.77
     }
   ],
   "sector_rotation": {
     "Layer-1 / Store of Value": {
-      "avg_change_24h_pct": 0.0,
-      "total_volume_24h_usdt": 0.0,
+      "avg_change_24h_pct": -3.02,
+      "total_volume_24h_usdt": 4569260116.96,
       "leader": "BTCUSDT",
       "coins_count": 1
     },
     "Layer-1 Smart Contracts": {
-      "avg_change_24h_pct": 0.0,
-      "total_volume_24h_usdt": 0.0,
-      "leader": "ETHUSDT",
-      "coins_count": 4
+      "avg_change_24h_pct": -3.12,
+      "total_volume_24h_usdt": 1944533492.13,
+      "leader": "SOLUSDT",
+      "coins_count": 2
     },
     "Payments / Settlement": {
-      "avg_change_24h_pct": 0.0,
-      "total_volume_24h_usdt": 0.0,
+      "avg_change_24h_pct": -5.24,
+      "total_volume_24h_usdt": 169519839.18,
       "leader": "XRPUSDT",
-      "coins_count": 1
-    },
-    "Exchange / Layer-1 Ecosystem": {
-      "avg_change_24h_pct": 0.0,
-      "total_volume_24h_usdt": 0.0,
-      "leader": "BNBUSDT",
-      "coins_count": 1
-    },
-    "Oracle / Infrastructure": {
-      "avg_change_24h_pct": 0.0,
-      "total_volume_24h_usdt": 0.0,
-      "leader": "LINKUSDT",
-      "coins_count": 1
-    },
-    "Layer-1 Move Smart Contracts": {
-      "avg_change_24h_pct": 0.0,
-      "total_volume_24h_usdt": 0.0,
-      "leader": "SUIUSDT",
-      "coins_count": 1
-    },
-    "DeFi Lending": {
-      "avg_change_24h_pct": 0.0,
-      "total_volume_24h_usdt": 0.0,
-      "leader": "AAVEUSDT",
       "coins_count": 1
     }
   },
   "important_market_levels": {
     "BTCUSDT": {
-      "last_price": 49260.9,
-      "ema_20": 48104.3166,
-      "ema_50": 47413.0786,
+      "last_price": 48129.9,
+      "ema_20": 48131.4378,
+      "ema_50": 47500.3161,
       "ema_200": null,
       "nearest_support": 46081.0,
       "nearest_resistance": 49583.5
     },
     "ETHUSDT": {
-      "last_price": 1588.39,
-      "ema_20": 1545.7411,
-      "ema_50": 1514.1277,
+      "last_price": 1528.23,
+      "ema_20": 1544.1479,
+      "ema_50": 1516.9988,
       "ema_200": null,
       "nearest_support": 1445.33,
-      "nearest_resistance": 1589.49
+      "nearest_resistance": 1584.35
     }
   },
   "portfolio_snapshot": {
-    "snapshot_id": "snap-12a8aba6317647",
-    "timestamp": "2026-12-28T06:03:19.616804Z",
+    "snapshot_id": "snap-d723dd8a85964f",
+    "timestamp": "2026-12-28T18:55:19.027492Z",
     "starting_capital_usdt": 100.0,
-    "available_balance_usdt": 100.0,
-    "margin_locked_usdt": 0.0,
-    "total_equity_usdt": 100.0,
+    "available_balance_usdt": 55.1519,
+    "margin_locked_usdt": 44.8257,
+    "total_equity_usdt": 99.9776,
     "realized_pnl_usdt": 0.0,
     "unrealized_pnl_usdt": 0.0,
     "cumulative_funding_usdt": 0.0,
-    "drawdown_pct": 0.0,
-    "open_positions_count": 0,
+    "drawdown_pct": 0.0224,
+    "open_positions_count": 1,
     "kill_switch_active": false,
     "kill_switch_reason": null
   },
-  "research_signals_count": 23,
-  "executable_signals_count": 1,
-  "disagreements": [
-    {
-      "symbol": "BTCUSDT",
-      "reason": "NewsSentimentAgent LONG veto on BTC: SECURITY_INCIDENT (CoinTelegraph, 2026-12-28): Coinbase\u2019s Christmas exploit, Bitcoin\u2019s Santa rally: Hodler\u2019s Digest"
-    },
-    {
-      "symbol": "SOLUSDT",
-      "reason": "TechnicalAnalysisAgent strongly ALIGNED_BEARISH (-0.46) contradicts rsi_mean_reversion LONG."
-    },
-    {
-      "symbol": "XRPUSDT",
-      "reason": "TechnicalAnalysisAgent strongly ALIGNED_BEARISH (-0.47) contradicts rsi_mean_reversion LONG."
-    },
-    {
-      "symbol": "SUIUSDT",
-      "reason": "Conflicting strategy directions on SUIUSDT: ema_trend_following=SHORT, rsi_mean_reversion=LONG. Trade rejected pending clear alignment."
-    },
-    {
-      "symbol": "ADAUSDT",
-      "reason": "Conflicting strategy directions on ADAUSDT: ema_trend_following=SHORT, rsi_mean_reversion=LONG, volume_confirmed_breakout=SHORT. Trade rejected pending clear alignment."
-    }
-  ]
+  "research_signals_count": 5,
+  "executable_signals_count": 0,
+  "disagreements": []
 }
