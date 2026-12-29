@@ -1,7 +1,54 @@
 {
-  "exported_at_utc": "2026-12-29T12:20:53.215597+00:00",
-  "count": 46,
+  "exported_at_utc": "2026-12-29T22:10:41.570540+00:00",
+  "count": 48,
   "signals": [
+    {
+      "signal_id": "sig-a8ab7c67c42b4c",
+      "signal_hash": "490b3a71d606229c5703b7a6686e5f91",
+      "run_id": "run-20261229T221033Z-655c9f",
+      "symbol": "XRPUSDT",
+      "strategy_name": "rsi_mean_reversion",
+      "timeframe": "1h",
+      "signal_class": "RESEARCH_OPINION",
+      "action": "CLOSE_SHORT",
+      "entry_price": 0.749,
+      "stop_loss": null,
+      "target_price": null,
+      "risk_reward": null,
+      "requested_leverage": 1.0,
+      "order_type": "MARKET",
+      "confidence": 0.66,
+      "indicators_used": [
+        "RSI_SHORT_MEAN_EXIT",
+        "BOLLINGER_MID_REVERTED"
+      ],
+      "reasoning": "Close Short: RSI reverted to 35.7 (<= 40.0) below BB mid (0.7565).",
+      "created_at": "2026-12-29T22:10:41.518724Z"
+    },
+    {
+      "signal_id": "sig-a5ce78f4f8a34b",
+      "signal_hash": "ab32b79407d66f4bf2d25d6f8c8e3cc2",
+      "run_id": "run-20261229T221033Z-655c9f",
+      "symbol": "ETHUSDT",
+      "strategy_name": "momentum_trading",
+      "timeframe": "1d",
+      "signal_class": "RESEARCH_OPINION",
+      "action": "CLOSE_SHORT",
+      "entry_price": 1573.74,
+      "stop_loss": null,
+      "target_price": null,
+      "risk_reward": null,
+      "requested_leverage": 1.0,
+      "order_type": "MARKET",
+      "confidence": 0.69,
+      "indicators_used": [
+        "ROC_POSITIVE",
+        "CLOSE_ABOVE_EMA_SHORT",
+        "MACD_BULLISH"
+      ],
+      "reasoning": "Close Short: momentum flipped positive (ROC +7.97%), close > EMA20.",
+      "created_at": "2026-12-29T22:10:41.331918Z"
+    },
     {
       "signal_id": "sig-efd514b86a4943",
       "signal_hash": "9a4db6bc1f7bfc1da651491aea0fbdd2",
