@@ -1,11 +1,11 @@
 {
-  "exported_at_utc": "2026-12-28T18:55:26.427786+00:00",
+  "exported_at_utc": "2026-12-29T02:55:58.929728+00:00",
   "trading_mode": "PAPER_ONLY",
   "instrument_type": "USDT_PERPETUAL_FUTURES",
   "quote_currency": "USDT",
   "snapshot": {
-    "snapshot_id": "snap-d723dd8a85964f",
-    "timestamp": "2026-12-28T18:55:19.027492Z",
+    "snapshot_id": "snap-34ed8ad3f8b549",
+    "timestamp": "2026-12-29T02:55:51.771593Z",
     "starting_capital_usdt": 100.0,
     "available_balance_usdt": 55.1519,
     "margin_locked_usdt": 44.8257,
