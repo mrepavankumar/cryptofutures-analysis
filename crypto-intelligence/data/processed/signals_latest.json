@@ -1,7 +1,54 @@
 {
-  "exported_at_utc": "2026-12-30T06:01:13.341026+00:00",
-  "count": 53,
+  "exported_at_utc": "2026-12-30T15:59:31.397424+00:00",
+  "count": 55,
   "signals": [
+    {
+      "signal_id": "sig-fa0ff23f3cff4e",
+      "signal_hash": "f78f256dd327ac1cda4e39f5e846915c",
+      "run_id": "run-20261230T155925Z-5f24e1",
+      "symbol": "XRPUSDT",
+      "strategy_name": "ema_trend_following",
+      "timeframe": "4h",
+      "signal_class": "RESEARCH_OPINION",
+      "action": "CLOSE_LONG",
+      "entry_price": 0.756,
+      "stop_loss": null,
+      "target_price": null,
+      "risk_reward": null,
+      "requested_leverage": 1.0,
+      "order_type": "MARKET",
+      "confidence": 0.68,
+      "indicators_used": [
+        "EMA_FAST_BELOW_MID",
+        "MACD_HIST_NEGATIVE",
+        "CLOSE_BELOW_EMA_MID"
+      ],
+      "reasoning": "Close Long: EMA9 crossed below EMA20 with negative MACD histogram.",
+      "created_at": "2026-12-30T15:59:31.360842Z"
+    },
+    {
+      "signal_id": "sig-59398812aa6140",
+      "signal_hash": "50c2d8d2ce2142ade4bfa2e71485b518",
+      "run_id": "run-20261230T155925Z-5f24e1",
+      "symbol": "ETHUSDT",
+      "strategy_name": "rsi_mean_reversion",
+      "timeframe": "1h",
+      "signal_class": "RESEARCH_OPINION",
+      "action": "CLOSE_LONG",
+      "entry_price": 1578.79,
+      "stop_loss": null,
+      "target_price": null,
+      "risk_reward": null,
+      "requested_leverage": 1.0,
+      "order_type": "MARKET",
+      "confidence": 0.66,
+      "indicators_used": [
+        "RSI_LONG_MEAN_EXIT",
+        "BOLLINGER_MID_RECLAIMED"
+      ],
+      "reasoning": "Close Long: RSI recovered to 62.9 (>= 60.0) above BB mid (1552.9315).",
+      "created_at": "2026-12-30T15:59:31.237566Z"
+    },
     {
       "signal_id": "sig-ae6616fcc75e4a",
       "signal_hash": "3762f765c891e80aa603bab725aecc40",
