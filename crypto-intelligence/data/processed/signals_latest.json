@@ -1,7 +1,54 @@
 {
-  "exported_at_utc": "2026-12-30T15:59:31.397424+00:00",
-  "count": 55,
+  "exported_at_utc": "2026-12-30T22:00:20.855841+00:00",
+  "count": 57,
   "signals": [
+    {
+      "signal_id": "sig-0cd14189fb9147",
+      "signal_hash": "3cc3bbe3ea32f63a54135a51588eb9c0",
+      "run_id": "run-20261230T220015Z-38069b",
+      "symbol": "XRPUSDT",
+      "strategy_name": "rsi_mean_reversion",
+      "timeframe": "1h",
+      "signal_class": "RESEARCH_OPINION",
+      "action": "LONG",
+      "entry_price": 0.7447,
+      "stop_loss": 0.736069,
+      "target_price": 0.761962,
+      "risk_reward": 2.0,
+      "requested_leverage": 1.0,
+      "order_type": "MARKET",
+      "confidence": 0.622,
+      "indicators_used": [
+        "RSI_OVERSOLD_REBOUND",
+        "BOLLINGER_LOWER_BAND_TOUCH",
+        "NON_CRASH_EMA_FILTER"
+      ],
+      "reasoning": "LONG mean-reversion: RSI rebounded 31.8 -> 37.0 off lower BB (0.7423).",
+      "created_at": "2026-12-30T22:00:20.814061Z"
+    },
+    {
+      "signal_id": "sig-f613b187322f49",
+      "signal_hash": "abbf0e9092b3ed88f73f7a80b5100749",
+      "run_id": "run-20261230T220015Z-38069b",
+      "symbol": "SOLUSDT",
+      "strategy_name": "rsi_mean_reversion",
+      "timeframe": "1h",
+      "signal_class": "RESEARCH_OPINION",
+      "action": "CLOSE_SHORT",
+      "entry_price": 58.79,
+      "stop_loss": null,
+      "target_price": null,
+      "risk_reward": null,
+      "requested_leverage": 1.0,
+      "order_type": "MARKET",
+      "confidence": 0.66,
+      "indicators_used": [
+        "RSI_SHORT_MEAN_EXIT",
+        "BOLLINGER_MID_REVERTED"
+      ],
+      "reasoning": "Close Short: RSI reverted to 37.4 (<= 40.0) below BB mid (59.7640).",
+      "created_at": "2026-12-30T22:00:20.728911Z"
+    },
     {
       "signal_id": "sig-fa0ff23f3cff4e",
       "signal_hash": "f78f256dd327ac1cda4e39f5e846915c",
