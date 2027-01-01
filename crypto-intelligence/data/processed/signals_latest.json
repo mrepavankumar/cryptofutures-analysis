@@ -1,7 +1,31 @@
 {
-  "exported_at_utc": "2027-01-01T01:21:49.880467+00:00",
-  "count": 74,
+  "exported_at_utc": "2027-01-01T12:39:00.191061+00:00",
+  "count": 75,
   "signals": [
+    {
+      "signal_id": "sig-0c570df8693e49",
+      "signal_hash": "5315e9c35062f1a04fe9d603eee58ac1",
+      "run_id": "run-20270101T123856Z-cf9ed1",
+      "symbol": "BTCUSDT",
+      "strategy_name": "ema_trend_following",
+      "timeframe": "4h",
+      "signal_class": "RESEARCH_OPINION",
+      "action": "CLOSE_SHORT",
+      "entry_price": 49445.2,
+      "stop_loss": null,
+      "target_price": null,
+      "risk_reward": null,
+      "requested_leverage": 1.0,
+      "order_type": "MARKET",
+      "confidence": 0.68,
+      "indicators_used": [
+        "EMA_FAST_ABOVE_MID",
+        "MACD_HIST_POSITIVE",
+        "CLOSE_ABOVE_EMA_MID"
+      ],
+      "reasoning": "Close Short: EMA9 crossed above EMA20 with positive MACD histogram.",
+      "created_at": "2027-01-01T12:38:59.839883Z"
+    },
     {
       "signal_id": "sig-507db8cf12a94c",
       "signal_hash": "091ce72cd1d64ec65a7df11e93300d2c",

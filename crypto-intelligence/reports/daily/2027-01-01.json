@@ -1,74 +1,74 @@
 {
   "report_date": "2027-01-01",
-  "run_id": "run-20270101T012146Z-6aaece",
-  "completed_at_utc": "2027-01-01T01:21:49.875810+00:00",
+  "run_id": "run-20270101T123856Z-cf9ed1",
+  "completed_at_utc": "2027-01-01T12:39:00.186434+00:00",
   "market_regime": "BULLISH",
   "btc_regime": "BULLISH",
   "eth_regime": "BULLISH",
-  "breadth_positive_pct": 75.0,
+  "breadth_positive_pct": 0.0,
   "top_10_coins": [
     {
       "symbol": "BTCUSDT",
       "sector": "Layer-1 / Store of Value",
-      "last_price": 49181.5,
-      "pct_change_24h": 1.63,
-      "quote_volume_24h_usdt": 6263982954.05,
-      "funding_rate_8h_bps": -0.77,
-      "investigation_score": 48.38
-    },
-    {
-      "symbol": "SOLUSDT",
-      "sector": "Layer-1 Smart Contracts",
-      "last_price": 59.64,
-      "pct_change_24h": 1.45,
-      "quote_volume_24h_usdt": 521960222.37,
-      "funding_rate_8h_bps": -0.13,
-      "investigation_score": 47.32
+      "last_price": 49432.3,
+      "pct_change_24h": -3.29,
+      "quote_volume_24h_usdt": 4034765141.98,
+      "funding_rate_8h_bps": 0.05,
+      "investigation_score": 49.86
     },
     {
       "symbol": "ETHUSDT",
       "sector": "Layer-1 Smart Contracts",
-      "last_price": 1590.87,
-      "pct_change_24h": 1.96,
-      "quote_volume_24h_usdt": 1651299508.38,
-      "funding_rate_8h_bps": 0.22,
-      "investigation_score": 46.99
+      "last_price": 1615.8,
+      "pct_change_24h": -1.12,
+      "quote_volume_24h_usdt": 998112810.3,
+      "funding_rate_8h_bps": 0.13,
+      "investigation_score": 43.37
+    },
+    {
+      "symbol": "SOLUSDT",
+      "sector": "Layer-1 Smart Contracts",
+      "last_price": 60.75,
+      "pct_change_24h": -0.7,
+      "quote_volume_24h_usdt": 393685659.21,
+      "funding_rate_8h_bps": 1.0,
+      "investigation_score": 35.76
     },
     {
       "symbol": "XRPUSDT",
       "sector": "Payments / Settlement",
-      "last_price": 0.739,
-      "pct_change_24h": -2.38,
-      "quote_volume_24h_usdt": 186720255.12,
-      "funding_rate_8h_bps": -1.67,
-      "investigation_score": 29.6
+      "last_price": 0.7478,
+      "pct_change_24h": -1.5,
+      "quote_volume_24h_usdt": 126921875.88,
+      "funding_rate_8h_bps": -0.17,
+      "investigation_score": 24.58
     }
   ],
   "sector_rotation": {
     "Layer-1 / Store of Value": {
-      "avg_change_24h_pct": 1.63,
-      "total_volume_24h_usdt": 6263982954.05,
+      "avg_change_24h_pct": -3.29,
+      "total_volume_24h_usdt": 4034765141.98,
       "leader": "BTCUSDT",
       "coins_count": 1
     },
     "Layer-1 Smart Contracts": {
-      "avg_change_24h_pct": 1.7,
-      "total_volume_24h_usdt": 2173259730.75,
-      "leader": "ETHUSDT",
+      "avg_change_24h_pct": -0.91,
+      "total_volume_24h_usdt": 1391798469.51,
+      "leader": "SOLUSDT",
       "coins_count": 2
     },
     "Payments / Settlement": {
-      "avg_change_24h_pct": -2.38,
-      "total_volume_24h_usdt": 186720255.12,
+      "avg_change_24h_pct": -1.5,
+      "total_volume_24h_usdt": 126921875.88,
       "leader": "XRPUSDT",
       "coins_count": 1
     }
   },
   "important_market_levels": {
     "BTCUSDT": {
-      "last_price": 49355.2,
-      "ema_20": 48691.1701,
-      "ema_50": 48016.6913,
+      "last_price": 49445.2,
+      "ema_20": 48863.4951,
+      "ema_50": 48167.5764,
       "ema_200": null,
       "nearest_support": 47710.0,
       "nearest_resistance": 49583.5
@@ -83,21 +83,21 @@
     }
   },
   "portfolio_snapshot": {
-    "snapshot_id": "snap-1ca3396bd09140",
-    "timestamp": "2027-01-01T01:21:46.193722Z",
+    "snapshot_id": "snap-dfeadc88bffc45",
+    "timestamp": "2027-01-01T12:38:56.020278Z",
     "starting_capital_usdt": 100.0,
-    "available_balance_usdt": 36.1334,
+    "available_balance_usdt": 36.133,
     "margin_locked_usdt": 63.8341,
-    "total_equity_usdt": 100.3332,
+    "total_equity_usdt": 100.1134,
     "realized_pnl_usdt": 0.0,
-    "unrealized_pnl_usdt": 0.3657,
-    "cumulative_funding_usdt": -0.0005,
-    "drawdown_pct": 0.0,
+    "unrealized_pnl_usdt": 0.1463,
+    "cumulative_funding_usdt": -0.001,
+    "drawdown_pct": 0.2191,
     "open_positions_count": 2,
     "kill_switch_active": false,
     "kill_switch_reason": null
   },
-  "research_signals_count": 7,
+  "research_signals_count": 5,
   "executable_signals_count": 0,
   "disagreements": []
 }
