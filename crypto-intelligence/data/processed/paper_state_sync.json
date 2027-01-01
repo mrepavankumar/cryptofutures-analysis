@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "exported_at_utc": "2027-01-01T12:39:00.208254+00:00",
+  "exported_at_utc": "2027-01-01T22:09:56.198956+00:00",
   "trading_mode": "PAPER_ONLY",
   "instrument_type": "USDT_PERPETUAL_FUTURES",
   "quote_currency": "USDT",
@@ -53,21 +53,6 @@
       "kill_switch_reason": null
     },
     {
-      "snapshot_id": "snap-12a8aba6317647",
-      "timestamp": "2026-12-28T06:03:19.616804Z",
-      "starting_capital_usdt": 100.0,
-      "available_balance_usdt": 100.0,
-      "margin_locked_usdt": 0.0,
-      "total_equity_usdt": 100.0,
-      "realized_pnl_usdt": 0.0,
-      "unrealized_pnl_usdt": 0.0,
-      "cumulative_funding_usdt": 0.0,
-      "drawdown_pct": 0.0,
-      "open_positions_count": 0,
-      "kill_switch_active": false,
-      "kill_switch_reason": null
-    },
-    {
       "snapshot_id": "snap-88f31ac8ff9d4a",
       "timestamp": "2026-12-28T06:03:19.616804Z",
       "starting_capital_usdt": 100.0,
@@ -79,6 +64,21 @@
       "cumulative_funding_usdt": 0.0,
       "drawdown_pct": 0.0224,
       "open_positions_count": 1,
+      "kill_switch_active": false,
+      "kill_switch_reason": null
+    },
+    {
+      "snapshot_id": "snap-12a8aba6317647",
+      "timestamp": "2026-12-28T06:03:19.616804Z",
+      "starting_capital_usdt": 100.0,
+      "available_balance_usdt": 100.0,
+      "margin_locked_usdt": 0.0,
+      "total_equity_usdt": 100.0,
+      "realized_pnl_usdt": 0.0,
+      "unrealized_pnl_usdt": 0.0,
+      "cumulative_funding_usdt": 0.0,
+      "drawdown_pct": 0.0,
+      "open_positions_count": 0,
       "kill_switch_active": false,
       "kill_switch_reason": null
     },
@@ -113,21 +113,6 @@
       "kill_switch_reason": null
     },
     {
-      "snapshot_id": "snap-50e7cfaa639843",
-      "timestamp": "2026-12-29T12:20:49.565863Z",
-      "starting_capital_usdt": 100.0,
-      "available_balance_usdt": 36.134,
-      "margin_locked_usdt": 63.8341,
-      "total_equity_usdt": 99.9681,
-      "realized_pnl_usdt": 0.0,
-      "unrealized_pnl_usdt": 0.0,
-      "cumulative_funding_usdt": 0.0,
-      "drawdown_pct": 0.0319,
-      "open_positions_count": 2,
-      "kill_switch_active": false,
-      "kill_switch_reason": null
-    },
-    {
       "snapshot_id": "snap-4fe69f2e985a4d",
       "timestamp": "2026-12-29T12:20:49.565863Z",
       "starting_capital_usdt": 100.0,
@@ -139,6 +124,21 @@
       "cumulative_funding_usdt": 0.0,
       "drawdown_pct": 0.0224,
       "open_positions_count": 1,
+      "kill_switch_active": false,
+      "kill_switch_reason": null
+    },
+    {
+      "snapshot_id": "snap-50e7cfaa639843",
+      "timestamp": "2026-12-29T12:20:49.565863Z",
+      "starting_capital_usdt": 100.0,
+      "available_balance_usdt": 36.134,
+      "margin_locked_usdt": 63.8341,
+      "total_equity_usdt": 99.9681,
+      "realized_pnl_usdt": 0.0,
+      "unrealized_pnl_usdt": 0.0,
+      "cumulative_funding_usdt": 0.0,
+      "drawdown_pct": 0.0319,
+      "open_positions_count": 2,
       "kill_switch_active": false,
       "kill_switch_reason": null
     },
@@ -261,6 +261,21 @@
       "open_positions_count": 2,
       "kill_switch_active": false,
       "kill_switch_reason": null
+    },
+    {
+      "snapshot_id": "snap-527690d3e8c540",
+      "timestamp": "2027-01-01T22:09:52.400992Z",
+      "starting_capital_usdt": 100.0,
+      "available_balance_usdt": 36.1308,
+      "margin_locked_usdt": 63.8341,
+      "total_equity_usdt": 100.3559,
+      "realized_pnl_usdt": 0.0,
+      "unrealized_pnl_usdt": 0.391,
+      "cumulative_funding_usdt": -0.0032,
+      "drawdown_pct": 0.0,
+      "open_positions_count": 2,
+      "kill_switch_active": false,
+      "kill_switch_reason": null
     }
   ],
   "open_positions": [
@@ -280,12 +295,12 @@
       "liquidation_price": 1.503432,
       "stop_loss": 0.780753,
       "target_price": 0.708662,
-      "current_price": 0.7478,
-      "unrealized_pnl_usdt": 0.1463,
+      "current_price": 0.7381,
+      "unrealized_pnl_usdt": 0.391,
       "entry_fees_usdt": 0.009504,
       "entry_slippage_usdt": 0.001261,
-      "accrued_funding_usdt": -0.000973,
-      "last_funding_applied_at": "2027-01-01T12:38:56.020278Z",
+      "accrued_funding_usdt": -0.003151,
+      "last_funding_applied_at": "2027-01-01T22:09:52.400992Z",
       "entry_reasoning": "Coordinator APPROVED SHORT XRPUSDT via ema_trend_following | Market=SIDEWAYS, MTF_Tech=SHORT (-0.59), Fund=FAIRLY_VALUED, News=NEGATIVE. Strategy detail: SHORT EMA trend: EMA9 (0.7740) < EMA20 (0.7839) < EMA50 (0.7861), falling MACD hist (-0.00649), RSI 35.7, vol 1.31x.",
       "status": "OPEN"
     },
@@ -411,9 +426,9 @@
       "exchange": "EXCHANGE_2",
       "source": "coinswitch_futures",
       "is_fallback": false,
-      "last_price": 49432.3,
-      "mark_price": 49432.3,
-      "index_price": 49453.2,
+      "last_price": 47806.5,
+      "mark_price": 47809.59,
+      "index_price": 47837.24,
       "bid_price": null,
       "ask_price": null,
       "open_24h": null,
@@ -422,20 +437,20 @@
       "base_volume_24h": 0.0,
       "quote_volume_24h_usdt": 0.0,
       "pct_change_24h": null,
-      "funding_rate_8h": 5.24e-06,
-      "next_funding_time": "2027-01-01T16:00:00Z",
-      "open_interest_usdt": 3308703298.33,
-      "data_timestamp": "2027-01-01T12:38:42.044000Z",
-      "fetched_at": "2027-01-01T12:38:42.779025Z"
+      "funding_rate_8h": -5.7e-06,
+      "next_funding_time": "2027-01-02T00:00:00Z",
+      "open_interest_usdt": 3148854005.75,
+      "data_timestamp": "2027-01-01T22:09:36.944000Z",
+      "fetched_at": "2027-01-01T22:09:37.664872Z"
     },
     {
       "symbol": "ETHUSDT",
       "exchange": "EXCHANGE_2",
       "source": "coinswitch_futures",
       "is_fallback": false,
-      "last_price": 1615.8,
-      "mark_price": 1615.8,
-      "index_price": 1616.44,
+      "last_price": 1570.69,
+      "mark_price": 1570.8,
+      "index_price": 1571.57,
       "bid_price": null,
       "ask_price": null,
       "open_24h": null,
@@ -444,11 +459,11 @@
       "base_volume_24h": 0.0,
       "quote_volume_24h_usdt": 0.0,
       "pct_change_24h": null,
-      "funding_rate_8h": 1.327e-05,
-      "next_funding_time": "2027-01-01T16:00:00Z",
-      "open_interest_usdt": 1325485190.66,
-      "data_timestamp": "2027-01-01T12:38:42.009000Z",
-      "fetched_at": "2027-01-01T12:38:42.780572Z"
+      "funding_rate_8h": 0.0,
+      "next_funding_time": "2027-01-02T00:00:00Z",
+      "open_interest_usdt": 1294013588.87,
+      "data_timestamp": "2027-01-01T22:09:36.909000Z",
+      "fetched_at": "2027-01-01T22:09:37.666039Z"
     },
     {
       "symbol": "LINKUSDT",
@@ -477,9 +492,9 @@
       "exchange": "EXCHANGE_2",
       "source": "coinswitch_futures",
       "is_fallback": false,
-      "last_price": 60.75,
-      "mark_price": 60.754,
-      "index_price": 60.775,
+      "last_price": 59.39,
+      "mark_price": 59.4,
+      "index_price": 59.427,
       "bid_price": null,
       "ask_price": null,
       "open_24h": null,
@@ -488,11 +503,11 @@
       "base_volume_24h": 0.0,
       "quote_volume_24h_usdt": 0.0,
       "pct_change_24h": null,
-      "funding_rate_8h": 0.0001,
-      "next_funding_time": "2027-01-01T16:00:00Z",
-      "open_interest_usdt": 329021154.64,
-      "data_timestamp": "2027-01-01T12:38:42.006000Z",
-      "fetched_at": "2027-01-01T12:38:42.785519Z"
+      "funding_rate_8h": -3.6e-06,
+      "next_funding_time": "2027-01-02T00:00:00Z",
+      "open_interest_usdt": 320059044.36,
+      "data_timestamp": "2027-01-01T22:09:36.907000Z",
+      "fetched_at": "2027-01-01T22:09:37.671593Z"
     },
     {
       "symbol": "SUIUSDT",
@@ -521,9 +536,9 @@
       "exchange": "EXCHANGE_2",
       "source": "coinswitch_futures",
       "is_fallback": false,
-      "last_price": 0.7478,
-      "mark_price": 0.7478,
-      "index_price": 0.7482,
+      "last_price": 0.7381,
+      "mark_price": 0.7381,
+      "index_price": 0.7387,
       "bid_price": null,
       "ask_price": null,
       "open_24h": null,
@@ -532,11 +547,11 @@
       "base_volume_24h": 0.0,
       "quote_volume_24h_usdt": 0.0,
       "pct_change_24h": null,
-      "funding_rate_8h": -1.66e-05,
-      "next_funding_time": "2027-01-01T16:00:00Z",
-      "open_interest_usdt": 126261856.23,
-      "data_timestamp": "2027-01-01T12:38:41.975000Z",
-      "fetched_at": "2027-01-01T12:38:42.789762Z"
+      "funding_rate_8h": -9.834e-05,
+      "next_funding_time": "2027-01-02T00:00:00Z",
+      "open_interest_usdt": 124287510.59,
+      "data_timestamp": "2027-01-01T22:09:36.875000Z",
+      "fetched_at": "2027-01-01T22:09:37.673208Z"
     }
   ],
   "latest_fundamentals": [
@@ -949,6 +964,123 @@
     }
   ],
   "recent_signals": [
+    {
+      "signal_id": "sig-bc357c34f74544",
+      "signal_hash": "499bec553041930018f023465cba443c",
+      "run_id": "run-20270101T220952Z-f432a5",
+      "symbol": "XRPUSDT",
+      "strategy_name": "rsi_mean_reversion",
+      "timeframe": "1h",
+      "signal_class": "RESEARCH_OPINION",
+      "action": "CLOSE_SHORT",
+      "entry_price": 0.7388,
+      "stop_loss": null,
+      "target_price": null,
+      "risk_reward": null,
+      "requested_leverage": 1.0,
+      "order_type": "MARKET",
+      "confidence": 0.66,
+      "indicators_used": [
+        "RSI_SHORT_MEAN_EXIT",
+        "BOLLINGER_MID_REVERTED"
+      ],
+      "reasoning": "Close Short: RSI reverted to 39.2 (<= 40.0) below BB mid (0.7459).",
+      "created_at": "2027-01-01T22:09:55.835829Z"
+    },
+    {
+      "signal_id": "sig-c5ed651349cc4e",
+      "signal_hash": "315933b4b6c982a711312f5172b0a983",
+      "run_id": "run-20270101T220952Z-f432a5",
+      "symbol": "ETHUSDT",
+      "strategy_name": "momentum_trading",
+      "timeframe": "1d",
+      "signal_class": "RESEARCH_OPINION",
+      "action": "CLOSE_SHORT",
+      "entry_price": 1598.83,
+      "stop_loss": null,
+      "target_price": null,
+      "risk_reward": null,
+      "requested_leverage": 1.0,
+      "order_type": "MARKET",
+      "confidence": 0.69,
+      "indicators_used": [
+        "ROC_POSITIVE",
+        "CLOSE_ABOVE_EMA_SHORT",
+        "MACD_BULLISH"
+      ],
+      "reasoning": "Close Short: momentum flipped positive (ROC +15.82%), close > EMA20.",
+      "created_at": "2027-01-01T22:09:55.607127Z"
+    },
+    {
+      "signal_id": "sig-7dca514868f94c",
+      "signal_hash": "964b60e339d6d09eb43079fffaa2c2ed",
+      "run_id": "run-20270101T220952Z-f432a5",
+      "symbol": "ETHUSDT",
+      "strategy_name": "rsi_mean_reversion",
+      "timeframe": "1h",
+      "signal_class": "RESEARCH_OPINION",
+      "action": "CLOSE_SHORT",
+      "entry_price": 1571.26,
+      "stop_loss": null,
+      "target_price": null,
+      "risk_reward": null,
+      "requested_leverage": 1.0,
+      "order_type": "MARKET",
+      "confidence": 0.66,
+      "indicators_used": [
+        "RSI_SHORT_MEAN_EXIT",
+        "BOLLINGER_MID_REVERTED"
+      ],
+      "reasoning": "Close Short: RSI reverted to 33.8 (<= 40.0) below BB mid (1605.2835).",
+      "created_at": "2027-01-01T22:09:55.587572Z"
+    },
+    {
+      "signal_id": "sig-646d20b85cc74f",
+      "signal_hash": "49f5d48202e0fb3a84bddbb0a8ffb3e1",
+      "run_id": "run-20270101T220952Z-f432a5",
+      "symbol": "BTCUSDT",
+      "strategy_name": "momentum_trading",
+      "timeframe": "1d",
+      "signal_class": "RESEARCH_OPINION",
+      "action": "CLOSE_SHORT",
+      "entry_price": 49355.2,
+      "stop_loss": null,
+      "target_price": null,
+      "risk_reward": null,
+      "requested_leverage": 1.0,
+      "order_type": "MARKET",
+      "confidence": 0.69,
+      "indicators_used": [
+        "ROC_POSITIVE",
+        "CLOSE_ABOVE_EMA_SHORT",
+        "MACD_BULLISH"
+      ],
+      "reasoning": "Close Short: momentum flipped positive (ROC +3.75%), close > EMA20.",
+      "created_at": "2027-01-01T22:09:55.375875Z"
+    },
+    {
+      "signal_id": "sig-7ae9c6b337c946",
+      "signal_hash": "e1b12264662e6e09df428e9e62fcf27d",
+      "run_id": "run-20270101T220952Z-f432a5",
+      "symbol": "BTCUSDT",
+      "strategy_name": "rsi_mean_reversion",
+      "timeframe": "1h",
+      "signal_class": "RESEARCH_OPINION",
+      "action": "CLOSE_SHORT",
+      "entry_price": 47817.0,
+      "stop_loss": null,
+      "target_price": null,
+      "risk_reward": null,
+      "requested_leverage": 1.0,
+      "order_type": "MARKET",
+      "confidence": 0.66,
+      "indicators_used": [
+        "RSI_SHORT_MEAN_EXIT",
+        "BOLLINGER_MID_REVERTED"
+      ],
+      "reasoning": "Close Short: RSI reverted to 26.5 (<= 40.0) below BB mid (49142.7450).",
+      "created_at": "2027-01-01T22:09:55.356312Z"
+    },
     {
       "signal_id": "sig-0c570df8693e49",
       "signal_hash": "5315e9c35062f1a04fe9d603eee58ac1",
@@ -2717,6 +2849,322 @@
     }
   ],
   "recent_decisions": [
+    {
+      "decision_id": "dec-0462fa2b38084d",
+      "run_id": "run-20270101T220952Z-f432a5",
+      "symbol": "PORTFOLIO",
+      "agent_name": "PerformanceAuditorAgent",
+      "decision": "PERFORMANCE_AUDIT_COMPLETE",
+      "confidence": 1.0,
+      "disagreement_flag": false,
+      "disagreement_details": null,
+      "reasoning": "Independent Audit (6d paper streak, 0 risk breaches): Equity=$100.36 USDT (Net $+0.3559 USDT), Closed trades=0, PF=0.00, MaxDD=0.55%. Discontinue=0, NeedsTesting=5, ExtendedPaper=0, ManualReviewEligible=0.",
+      "evidence": {
+        "consecutive_days": 6,
+        "risk_breaches": 0,
+        "best_strategy": null,
+        "worst_strategy": null,
+        "decisions": {
+          "btc_regime_altcoin": "NEEDS MORE TESTING",
+          "ema_trend_following": "NEEDS MORE TESTING",
+          "momentum_trading": "NEEDS MORE TESTING",
+          "rsi_mean_reversion": "NEEDS MORE TESTING",
+          "volume_confirmed_breakout": "NEEDS MORE TESTING"
+        }
+      },
+      "created_at": "2027-01-01T22:09:55.880371Z"
+    },
+    {
+      "decision_id": "dec-64e2cd96b02340",
+      "run_id": "run-20270101T220952Z-f432a5",
+      "symbol": "XRPUSDT",
+      "agent_name": "StrategyResearchAgent",
+      "decision": "CANDIDATES_1",
+      "confidence": 0.66,
+      "disagreement_flag": false,
+      "disagreement_details": null,
+      "reasoning": "Evaluated 5 strategies on XRPUSDT; produced 1 candidate signals: rsi_mean_reversion:CLOSE_SHORT",
+      "evidence": {
+        "signals": [
+          {
+            "strategy": "rsi_mean_reversion",
+            "action": "CLOSE_SHORT",
+            "confidence": 0.66
+          }
+        ]
+      },
+      "created_at": "2027-01-01T22:09:55.873596Z"
+    },
+    {
+      "decision_id": "dec-7d2c0bf3de284f",
+      "run_id": "run-20270101T220952Z-f432a5",
+      "symbol": "XRPUSDT",
+      "agent_name": "TechnicalAnalysisAgent",
+      "decision": "TECH_SHORT",
+      "confidence": 0.732,
+      "disagreement_flag": false,
+      "disagreement_details": null,
+      "reasoning": "MTF Technical (XRPUSDT): bias=SHORT, alignment=ALIGNED_BEARISH, score=-0.60 across [15m=-0.70(BEARISH_LH_LL), 1h=-0.75(CONSOLIDATION), 4h=-0.50(BEARISH_LH_LL), 1d=-0.55(CONSOLIDATION)]. Anchor 4h close=$0.7493, RSI=43.5, support=0.7437, resistance=0.7607. Factors (15): 15m:BELOW_VWAP, 15m:EMA_20_BELOW_50, 15m:RSI_BEARISH_ZONE, 15m:STRUCTURE_LH_LL, 1d:BELOW_VWAP, 1d:EMA_20_BELOW_50.",
+      "evidence": {
+        "alignment": "ALIGNED_BEARISH",
+        "weighted_bias_score": -0.605,
+        "entry_price": 0.7493,
+        "stop_loss": 0.764504,
+        "target_price": 0.708439,
+        "risk_reward": 2.69,
+        "confirming_factors_count": 15
+      },
+      "created_at": "2027-01-01T22:09:55.762213Z"
+    },
+    {
+      "decision_id": "dec-d456631d2c5d49",
+      "run_id": "run-20270101T220952Z-f432a5",
+      "symbol": "SOLUSDT",
+      "agent_name": "StrategyResearchAgent",
+      "decision": "CANDIDATES_2",
+      "confidence": 0.72,
+      "disagreement_flag": false,
+      "disagreement_details": null,
+      "reasoning": "Evaluated 5 strategies on SOLUSDT; produced 2 candidate signals: ema_trend_following:CLOSE_SHORT, btc_regime_altcoin:CLOSE_SHORT",
+      "evidence": {
+        "signals": [
+          {
+            "strategy": "ema_trend_following",
+            "action": "CLOSE_SHORT",
+            "confidence": 0.68
+          },
+          {
+            "strategy": "btc_regime_altcoin",
+            "action": "CLOSE_SHORT",
+            "confidence": 0.72
+          }
+        ]
+      },
+      "created_at": "2027-01-01T22:09:55.715642Z"
+    },
+    {
+      "decision_id": "dec-f904ac57b0c94b",
+      "run_id": "run-20270101T220952Z-f432a5",
+      "symbol": "SOLUSDT",
+      "agent_name": "TechnicalAnalysisAgent",
+      "decision": "TECH_HOLD",
+      "confidence": 0.427,
+      "disagreement_flag": false,
+      "disagreement_details": null,
+      "reasoning": "MTF Technical (SOLUSDT): bias=HOLD, alignment=MIXED, score=-0.08 across [15m=-0.70(BEARISH_LH_LL), 1h=-0.60(BEARISH_LH_LL), 4h=+0.90(BULLISH_HH_HL), 1d=-0.55(CONSOLIDATION)]. Anchor 4h close=$61.3900, RSI=60.1, support=59.37, resistance=62.25. Factors (0): none.",
+      "evidence": {
+        "alignment": "MIXED",
+        "weighted_bias_score": -0.077,
+        "entry_price": 61.39,
+        "stop_loss": null,
+        "target_price": null,
+        "risk_reward": null,
+        "confirming_factors_count": 0
+      },
+      "created_at": "2027-01-01T22:09:55.654965Z"
+    },
+    {
+      "decision_id": "dec-59bd32a1b90147",
+      "run_id": "run-20270101T220952Z-f432a5",
+      "symbol": "ETHUSDT",
+      "agent_name": "StrategyResearchAgent",
+      "decision": "CANDIDATES_4",
+      "confidence": 0.72,
+      "disagreement_flag": false,
+      "disagreement_details": null,
+      "reasoning": "Evaluated 5 strategies on ETHUSDT; produced 4 candidate signals: ema_trend_following:CLOSE_SHORT, rsi_mean_reversion:CLOSE_SHORT, momentum_trading:CLOSE_SHORT, btc_regime_altcoin:CLOSE_SHORT",
+      "evidence": {
+        "signals": [
+          {
+            "strategy": "ema_trend_following",
+            "action": "CLOSE_SHORT",
+            "confidence": 0.68
+          },
+          {
+            "strategy": "rsi_mean_reversion",
+            "action": "CLOSE_SHORT",
+            "confidence": 0.66
+          },
+          {
+            "strategy": "momentum_trading",
+            "action": "CLOSE_SHORT",
+            "confidence": 0.69
+          },
+          {
+            "strategy": "btc_regime_altcoin",
+            "action": "CLOSE_SHORT",
+            "confidence": 0.72
+          }
+        ]
+      },
+      "created_at": "2027-01-01T22:09:55.618381Z"
+    },
+    {
+      "decision_id": "dec-33ec2320317c42",
+      "run_id": "run-20270101T220952Z-f432a5",
+      "symbol": "ETHUSDT",
+      "agent_name": "TechnicalAnalysisAgent",
+      "decision": "TECH_HOLD",
+      "confidence": 0.453,
+      "disagreement_flag": false,
+      "disagreement_details": null,
+      "reasoning": "MTF Technical (ETHUSDT): bias=HOLD, alignment=MIXED, score=+0.15 across [15m=-0.75(BEARISH_LH_LL), 1h=-0.60(CONSOLIDATION), 4h=+0.90(BULLISH_HH_HL), 1d=+0.40(BULLISH_HH_HL)]. Anchor 4h close=$1641.5600, RSI=64.0, support=1520.47, resistance=1660.72. Factors (0): none.",
+      "evidence": {
+        "alignment": "MIXED",
+        "weighted_bias_score": 0.153,
+        "entry_price": 1641.56,
+        "stop_loss": null,
+        "target_price": null,
+        "risk_reward": null,
+        "confirming_factors_count": 0
+      },
+      "created_at": "2027-01-01T22:09:55.566181Z"
+    },
+    {
+      "decision_id": "dec-8f2b4fd7dbfc4a",
+      "run_id": "run-20270101T220952Z-f432a5",
+      "symbol": "BTCUSDT",
+      "agent_name": "StrategyResearchAgent",
+      "decision": "CANDIDATES_3",
+      "confidence": 0.69,
+      "disagreement_flag": false,
+      "disagreement_details": null,
+      "reasoning": "Evaluated 5 strategies on BTCUSDT; produced 3 candidate signals: ema_trend_following:CLOSE_SHORT, rsi_mean_reversion:CLOSE_SHORT, momentum_trading:CLOSE_SHORT",
+      "evidence": {
+        "signals": [
+          {
+            "strategy": "ema_trend_following",
+            "action": "CLOSE_SHORT",
+            "confidence": 0.68
+          },
+          {
+            "strategy": "rsi_mean_reversion",
+            "action": "CLOSE_SHORT",
+            "confidence": 0.66
+          },
+          {
+            "strategy": "momentum_trading",
+            "action": "CLOSE_SHORT",
+            "confidence": 0.69
+          }
+        ]
+      },
+      "created_at": "2027-01-01T22:09:55.379080Z"
+    },
+    {
+      "decision_id": "dec-7d70581002f541",
+      "run_id": "run-20270101T220952Z-f432a5",
+      "symbol": "BTCUSDT",
+      "agent_name": "TechnicalAnalysisAgent",
+      "decision": "TECH_HOLD",
+      "confidence": 0.424,
+      "disagreement_flag": false,
+      "disagreement_details": null,
+      "reasoning": "MTF Technical (BTCUSDT): bias=HOLD, alignment=MIXED, score=-0.07 across [15m=-0.75(BEARISH_LH_LL), 1h=-0.90(BEARISH_LH_LL), 4h=+0.70(BULLISH_HH_HL), 1d=+0.10(BULLISH_HH_HL)]. Anchor 4h close=$49445.2000, RSI=57.1, support=47710.0, resistance=49583.5. Factors (0): none.",
+      "evidence": {
+        "alignment": "MIXED",
+        "weighted_bias_score": -0.068,
+        "entry_price": 49445.2,
+        "stop_loss": null,
+        "target_price": null,
+        "risk_reward": null,
+        "confirming_factors_count": 0
+      },
+      "created_at": "2027-01-01T22:09:55.335526Z"
+    },
+    {
+      "decision_id": "dec-9e8442e22b7b44",
+      "run_id": "run-20270101T220952Z-f432a5",
+      "symbol": "MARKET",
+      "agent_name": "NewsSentimentAgent",
+      "decision": "SENTIMENT_NEGATIVE",
+      "confidence": 0.85,
+      "disagreement_flag": false,
+      "disagreement_details": null,
+      "reasoning": "The market sentiment is negative with a macro score of -0.29 and the Alternative.me Fear & Greed Index registering an \"Extreme Fear\" reading of 19, alongside verified reports of US Bitcoin ETFs posting their first annual net outflows of $7.3 billion. All available headlines\u2014including reports on Satoshi-era wallets, Bitcoin mining difficulty shifts, and potential Senate Banking Committee regulatory changes\u2014are currently classified as unverified. Security and structural risks are highlighted regarding Bitcoin exposure to quantum computers, while data on specific token delistings is unavailable.",
+      "evidence": {
+        "total_articles": 45,
+        "vetoed_coins": [
+          "MARKET",
+          "SOL"
+        ]
+      },
+      "created_at": "2027-01-01T22:09:55.195759Z"
+    },
+    {
+      "decision_id": "dec-63e0d238173848",
+      "run_id": "run-20270101T220952Z-f432a5",
+      "symbol": "MARKET",
+      "agent_name": "MarketResearchAgent",
+      "decision": "REGIME_BULLISH",
+      "confidence": 0.76,
+      "disagreement_flag": false,
+      "disagreement_details": null,
+      "reasoning": "The institutional crypto futures market operates under a BULLISH macro, BTC, and ETH regime, despite an average 8-hour funding rate of -0.0027% indicating slight short-side positioning across the 4 monitored pairs. BTCUSDT trades at 49,445.20 USDT with support at 47,710.00 USDT and resistance at 49,583.50 USDT, while ETHUSDT stands at 1,641.56 USDT with support at 1,520.47 USDT and resistance at 1,660.72 USDT (note: 200 EMA data is unavailable for both assets). Sector rotation shows negative 24-hour performance across all tracked groups, led by Payments (-0.43%), Layer-1 Smart Contracts (-1.81%), and Layer-1 Store of Value (-6.35%). BTCUSDT acts as the primary unusual mover, registering a 24-hour decline of -6.35% with 4,373,533,755.59 USDT in quote volume and an 8-hour funding rate of -0.06 bps. *(Note: This is a paper-only trading system; no profitability is promised or guaranteed).*",
+      "evidence": {
+        "market_regime": "BULLISH",
+        "btc_regime": "BULLISH",
+        "eth_regime": "BULLISH",
+        "breadth_positive_pct": 0.0,
+        "avg_funding_rate_8h": -2.7e-05,
+        "monitored_pairs_count": 4,
+        "important_market_levels": {
+          "BTCUSDT": {
+            "last_price": 49445.2,
+            "ema_20": 48863.4928,
+            "ema_50": 48162.7422,
+            "ema_200": null,
+            "nearest_support": 47710.0,
+            "nearest_resistance": 49583.5
+          },
+          "ETHUSDT": {
+            "last_price": 1641.56,
+            "ema_20": 1575.5126,
+            "ema_50": 1539.1624,
+            "ema_200": null,
+            "nearest_support": 1520.47,
+            "nearest_resistance": 1660.72
+          }
+        },
+        "sector_rotation": {
+          "Layer-1 / Store of Value": {
+            "avg_change_24h_pct": -6.35,
+            "total_volume_24h_usdt": 4373533755.59,
+            "leader": "BTCUSDT",
+            "coins_count": 1
+          },
+          "Layer-1 Smart Contracts": {
+            "avg_change_24h_pct": -1.81,
+            "total_volume_24h_usdt": 1612363246.73,
+            "leader": "ETHUSDT",
+            "coins_count": 2
+          },
+          "Payments / Settlement": {
+            "avg_change_24h_pct": -0.43,
+            "total_volume_24h_usdt": 93839198.07,
+            "leader": "XRPUSDT",
+            "coins_count": 1
+          }
+        },
+        "unusual_movers": [
+          {
+            "symbol": "BTCUSDT",
+            "last_price": 47806.5,
+            "pct_change_24h": -6.35,
+            "quote_volume_24h_usdt": 4373533755.59,
+            "volume_vs_7d_avg": 0.92,
+            "funding_rate_8h_bps": -0.06
+          }
+        ],
+        "top_coins": [
+          "BTCUSDT",
+          "ETHUSDT",
+          "SOLUSDT",
+          "XRPUSDT"
+        ]
+      },
+      "created_at": "2027-01-01T22:09:53.699177Z"
+    },
     {
       "decision_id": "dec-0815e0630a2441",
       "run_id": "run-20270101T123856Z-cf9ed1",
@@ -8375,12 +8823,12 @@
       ],
       "summary_md_path": "reports/daily/2027-01-01.md",
       "metrics": {
-        "equity_usdt": 100.1134,
+        "equity_usdt": 100.3559,
         "open_positions": 2,
         "executable_signals": 0,
         "disagreements": 0
       },
-      "created_at": "2027-01-01T12:39:00.193983Z"
+      "created_at": "2027-01-01T22:09:55.937425Z"
     },
     {
       "report_date": "2026-12-31",
