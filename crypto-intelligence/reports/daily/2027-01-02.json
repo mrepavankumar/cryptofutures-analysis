@@ -1,0 +1,108 @@
+{
+  "report_date": "2027-01-02",
+  "run_id": "run-20270102T055424Z-02c67e",
+  "completed_at_utc": "2027-01-02T05:54:28.025890+00:00",
+  "market_regime": "SIDEWAYS",
+  "btc_regime": "SIDEWAYS",
+  "eth_regime": "SIDEWAYS",
+  "breadth_positive_pct": 0.0,
+  "top_10_coins": [
+    {
+      "symbol": "BTCUSDT",
+      "sector": "Layer-1 / Store of Value",
+      "last_price": 46926.8,
+      "pct_change_24h": -7.88,
+      "quote_volume_24h_usdt": 4791820520.46,
+      "funding_rate_8h_bps": -0.94,
+      "investigation_score": 64.65
+    },
+    {
+      "symbol": "SOLUSDT",
+      "sector": "Layer-1 Smart Contracts",
+      "last_price": 57.45,
+      "pct_change_24h": -8.34,
+      "quote_volume_24h_usdt": 407289986.17,
+      "funding_rate_8h_bps": -1.43,
+      "investigation_score": 59.32
+    },
+    {
+      "symbol": "ETHUSDT",
+      "sector": "Layer-1 Smart Contracts",
+      "last_price": 1526.91,
+      "pct_change_24h": -3.82,
+      "quote_volume_24h_usdt": 1480667358.59,
+      "funding_rate_8h_bps": -0.11,
+      "investigation_score": 51.45
+    },
+    {
+      "symbol": "XRPUSDT",
+      "sector": "Payments / Settlement",
+      "last_price": 0.7196,
+      "pct_change_24h": -2.69,
+      "quote_volume_24h_usdt": 110549093.0,
+      "funding_rate_8h_bps": -0.3,
+      "investigation_score": 27.49
+    }
+  ],
+  "sector_rotation": {
+    "Layer-1 / Store of Value": {
+      "avg_change_24h_pct": -7.88,
+      "total_volume_24h_usdt": 4791820520.46,
+      "leader": "BTCUSDT",
+      "coins_count": 1
+    },
+    "Layer-1 Smart Contracts": {
+      "avg_change_24h_pct": -6.08,
+      "total_volume_24h_usdt": 1887957344.76,
+      "leader": "ETHUSDT",
+      "coins_count": 2
+    },
+    "Payments / Settlement": {
+      "avg_change_24h_pct": -2.69,
+      "total_volume_24h_usdt": 110549093.0,
+      "leader": "XRPUSDT",
+      "coins_count": 1
+    }
+  },
+  "important_market_levels": {
+    "BTCUSDT": {
+      "last_price": 47359.4,
+      "ema_20": 48754.2728,
+      "ema_50": 48181.7086,
+      "ema_200": null,
+      "nearest_support": 46081.0,
+      "nearest_resistance": 49583.5
+    },
+    "ETHUSDT": {
+      "last_price": 1549.34,
+      "ema_20": 1579.1994,
+      "ema_50": 1544.2746,
+      "ema_200": null,
+      "nearest_support": 1520.47,
+      "nearest_resistance": 1584.35
+    }
+  },
+  "portfolio_snapshot": {
+    "snapshot_id": "snap-4d7c1c0dc4f643",
+    "timestamp": "2027-01-02T05:54:24.843938Z",
+    "starting_capital_usdt": 100.0,
+    "available_balance_usdt": 36.1303,
+    "margin_locked_usdt": 63.8341,
+    "total_equity_usdt": 100.822,
+    "realized_pnl_usdt": 0.0,
+    "unrealized_pnl_usdt": 0.8576,
+    "cumulative_funding_usdt": -0.0037,
+    "drawdown_pct": 0.0,
+    "open_positions_count": 2,
+    "kill_switch_active": false,
+    "kill_switch_reason": null
+  },
+  "research_signals_count": 9,
+  "executable_signals_count": 3,
+  "disagreements": [
+    {
+      "symbol": "SOLUSDT",
+      "reason": "NewsSentimentAgent LONG veto on SOL: SECURITY_INCIDENT (Decrypt, 2026-12-30): Coinbase Confirms Christmas Day Hack Cost It $87.5 Million, Blames It on Solana Deposit Bug in Its Software; SECURITY_INCIDENT (CoinDesk, 2026-12-30): Coinbase says Solana deposit bug behind $87.5 million hack of corporate funds | TechnicalAnalysisAgent strongly ALIGNED_BEARISH (-0.48) contradicts rsi_mean_reversion LONG."
+    }
+  ]
+}
